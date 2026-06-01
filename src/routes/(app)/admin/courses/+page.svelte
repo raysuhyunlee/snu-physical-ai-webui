@@ -6,12 +6,13 @@
 		getCourses,
 		getCourseById,
 		createNewCourse,
+		updateCourseById,
 		deleteCourseById,
 		addFileToCourseById,
 		removeFileFromCourseById
 	} from '$lib/apis/courses';
 	import { uploadFile } from '$lib/apis/files';
-	import { courses as coursesStore } from '$lib/stores';
+	import { courses as coursesStore, models } from '$lib/stores';
 
 	import Spinner from '$lib/components/common/Spinner.svelte';
 
@@ -60,6 +61,23 @@
 			newName = '';
 			await loadCourses();
 			await selectCourse(res.id);
+		}
+	};
+
+	const updateModelHandler = async (event) => {
+		if (!selectedCourse) return;
+		const modelId = event.target.value || null;
+		const res = await updateCourseById(localStorage.token, selectedCourse.id, {
+			name: selectedCourse.name,
+			model_id: modelId
+		}).catch((e) => {
+			toast.error(`${e}`);
+			return null;
+		});
+		if (res) {
+			selectedCourse = { ...selectedCourse, model_id: res.model_id ?? null };
+			toast.success($i18n.t('Course model updated'));
+			await loadCourses();
 		}
 	};
 
@@ -175,6 +193,20 @@
 						class="px-2.5 py-1 text-sm rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition"
 						on:click={() => deleteHandler(selectedCourse.id)}>{$i18n.t('Delete')}</button
 					>
+				</div>
+
+				<div class="flex flex-col gap-1">
+					<div class="text-sm font-medium">{$i18n.t('Model')}</div>
+					<select
+						class="px-3 py-1.5 text-sm rounded-lg bg-gray-50 dark:bg-gray-900 outline-none"
+						value={selectedCourse.model_id ?? ''}
+						on:change={updateModelHandler}
+					>
+						<option value="">{$i18n.t('No model selected')}</option>
+						{#each $models.filter((m) => m.id) as model (model.id)}
+							<option value={model.id}>{model.name ?? model.id}</option>
+						{/each}
+					</select>
 				</div>
 
 				<div class="flex items-center justify-between">

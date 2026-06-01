@@ -90,7 +90,7 @@ export const createNewCourse = async (token: string, name: string) => {
 export const updateCourseById = async (
 	token: string,
 	id: string,
-	form: { name: string }
+	form: { name: string; model_id?: string }
 ) => {
 	let error = null;
 

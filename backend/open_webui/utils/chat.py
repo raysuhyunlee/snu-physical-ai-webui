@@ -38,6 +38,7 @@ from open_webui.routers.pipelines import (
 
 from open_webui.models.functions import Functions
 from open_webui.models.models import Models
+from open_webui.models.courses import Courses
 
 from open_webui.utils.models import get_all_models, check_model_access
 from open_webui.utils.payload import convert_payload_openai_to_ollama
@@ -195,6 +196,14 @@ async def generate_chat_completion(
         log.debug(f'direct connection to model: {request.state.model["id"]}')
     else:
         models = request.app.state.MODELS
+
+    # Pin the model to the active course's configured model, if any. This
+    # enforces the per-course model server-side regardless of client choice.
+    course_id = form_data.get('course_id')
+    if course_id:
+        course = await Courses.get_course_by_id(course_id)
+        if course and course.model_id and course.model_id in models:
+            form_data['model'] = course.model_id
 
     model_id = form_data['model']
     if model_id not in models:

@@ -31,6 +31,9 @@ class Course(Base):
     # Backing knowledge collection holding the course materials (RAG).
     knowledge_id = Column(Text)
 
+    # Pinned LLM model for this course; chat is forced to use it when set.
+    model_id = Column(Text, nullable=True)
+
     meta = Column(JSON, nullable=True)
 
     created_at = Column(BigInteger)
@@ -47,6 +50,8 @@ class CourseModel(BaseModel):
 
     knowledge_id: Optional[str] = None
 
+    model_id: Optional[str] = None
+
     meta: Optional[dict] = None
 
     created_at: int  # timestamp in epoch
@@ -60,6 +65,7 @@ class CourseModel(BaseModel):
 
 class CourseForm(BaseModel):
     name: str
+    model_id: Optional[str] = None
 
 
 class CourseUserModel(CourseModel):

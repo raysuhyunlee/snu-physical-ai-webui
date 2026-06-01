@@ -76,6 +76,7 @@ export type Course = {
 	user_id: string;
 	name: string;
 	knowledge_id?: string;
+	model_id?: string;
 	created_at: number;
 	updated_at: number;
 };

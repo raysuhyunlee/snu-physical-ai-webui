@@ -725,6 +725,16 @@
 		savedModelIds();
 	}
 
+	// Force the active course's pinned model when one is configured.
+	$: if ($selectedCourse?.model_id && ($models ?? []).length > 0) {
+		if (
+			!equal([$selectedCourse.model_id], selectedModels) &&
+			$models.some((m) => m.id === $selectedCourse.model_id)
+		) {
+			selectedModels = [$selectedCourse.model_id];
+		}
+	}
+
 	const stopAudio = () => {
 		try {
 			speechSynthesis.cancel();
