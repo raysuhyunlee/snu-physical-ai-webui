@@ -30,7 +30,7 @@
 
 	let loaded = false;
 
-	let mode = $config?.features.enable_ldap ? 'ldap' : 'signin';
+	let mode = $config?.features.enable_ldap ? 'ldap' : ($config?.onboarding ?? false) ? 'signup' : 'signin';
 
 	let form = null;
 
