@@ -384,6 +384,19 @@ try:  # TERMINAL_PROXY_HEADERS is the former name, still read as a fallback.
 except Exception:
     MACHINE_PROXY_HEADERS = {}
 
+# USER TERMINALS (one auto-provisioned open-terminal container per active user)
+
+ENABLE_USER_TERMINALS = os.getenv('ENABLE_USER_TERMINALS', 'True').lower() == 'true'
+
+USER_TERMINAL_IMAGE = os.getenv('USER_TERMINAL_IMAGE', 'ghcr.io/open-webui/open-terminal:latest')
+
+USER_TERMINAL_NAME_SUFFIX = os.getenv('USER_TERMINAL_NAME_SUFFIX', '-terminal')
+
+try:
+    USER_TERMINAL_PORT_BASE = int(os.getenv('USER_TERMINAL_PORT_BASE', '0') or 0)
+except ValueError:
+    USER_TERMINAL_PORT_BASE = 0
+
 # Code Interpreter
 
 ENABLE_CODE_EXECUTION = os.getenv('ENABLE_CODE_EXECUTION', 'True').lower() == 'true'
@@ -3147,6 +3160,10 @@ DEFAULT_CONFIG = {
     'tool_server.connections': TOOL_SERVER_CONNECTIONS,
     'oauth.client.timeout': OAUTH_CLIENT_TIMEOUT,
     'machines.connections': MACHINE_CONNECTIONS,
+    'user_terminals.enable': ENABLE_USER_TERMINALS,
+    'user_terminals.image': USER_TERMINAL_IMAGE,
+    'user_terminals.port_base': USER_TERMINAL_PORT_BASE,
+    'user_terminals.name_suffix': USER_TERMINAL_NAME_SUFFIX,
     'code_execution.enable': ENABLE_CODE_EXECUTION,
     'code_execution.engine': CODE_EXECUTION_ENGINE,
     'code_execution.jupyter.url': CODE_EXECUTION_JUPYTER_URL,

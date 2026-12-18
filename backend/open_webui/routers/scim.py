@@ -782,6 +782,13 @@ async def update_user(
             source='scim',
             data={'role': updated_user.role},
         )
+        # Best-effort: activating a pending user provisions their terminal.
+        try:
+            from open_webui.utils.user_terminals import on_user_activated
+
+            await on_user_activated(updated_user)
+        except Exception as e:
+            log.warning('user-terminals: on_user_activated hook failed: %s', e)
 
     return await user_to_scim(updated_user, request, db=db)
 
@@ -891,6 +898,13 @@ async def patch_user(
             source='scim',
             data={'role': updated_user.role},
         )
+        # Best-effort: activating a pending user provisions their terminal.
+        try:
+            from open_webui.utils.user_terminals import on_user_activated
+
+            await on_user_activated(updated_user)
+        except Exception as e:
+            log.warning('user-terminals: on_user_activated hook failed: %s', e)
 
     return await user_to_scim(updated_user, request, db=db)
 

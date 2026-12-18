@@ -1248,6 +1248,13 @@ async def update_user_by_id(
                     subject_id=user_id,
                     data={'role': updated_user.role},
                 )
+                # Best-effort: approval (pending -> active) provisions the user's terminal.
+                try:
+                    from open_webui.utils.user_terminals import on_user_activated
+
+                    await on_user_activated(updated_user)
+                except Exception as e:
+                    log.warning('user-terminals: on_user_activated hook failed: %s', e)
 
             if form_data.password:
                 await publish_event(
@@ -1352,6 +1359,14 @@ async def set_user_archived(request: Request, user_id: str, user, db, archived: 
         actor=user,
         subject_id=user_id,
     )
+    if not archived:
+        # Best-effort: restoring a user repairs/creates their terminal (archiving keeps it).
+        try:
+            from open_webui.utils.user_terminals import on_user_activated
+
+            await on_user_activated(updated)
+        except Exception as e:
+            log.warning('user-terminals: on_user_activated hook failed: %s', e)
     return updated
 
 

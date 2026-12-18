@@ -363,7 +363,17 @@ class AuthsTable:
             except IntegrityError:
                 await session.rollback()
                 raise
-            return created_user if credential and created_user else None
+            created = created_user if credential and created_user else None
+
+        if created is not None:
+            # Best-effort: give active users their own terminal container.
+            try:
+                from open_webui.utils.user_terminals import on_user_created
+
+                await on_user_created(created)
+            except Exception as e:
+                log.warning('user-terminals: on_user_created hook failed: %s', e)
+        return created
 
     async def authenticate_user(
         self,
@@ -455,7 +465,15 @@ class AuthsTable:
                 return False
             await session.execute(delete(Auth).where(Auth.id == id))
             await session.commit()
-            return True
+
+        # Best-effort: remove the user's terminal container and machine connection.
+        try:
+            from open_webui.utils.user_terminals import on_user_deleted
+
+            await on_user_deleted(id)
+        except Exception as e:
+            log.warning('user-terminals: on_user_deleted hook failed: %s', e)
+        return True
 
 
 Auths = AuthsTable()  # singleton — module-level instance

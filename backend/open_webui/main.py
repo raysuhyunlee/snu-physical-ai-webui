@@ -556,6 +556,14 @@ async def lifespan(app: FastAPI):
         # Don't hold startup on unreachable servers
         app.state.prefetch_tool_servers = asyncio.create_task(prefetch_tool_servers())
 
+    # Backfill per-user Open Terminal containers and prune orphans (best-effort).
+    try:
+        from open_webui.utils.user_terminals import reconcile_user_terminals
+
+        app.state.reconcile_user_terminals = asyncio.create_task(reconcile_user_terminals(app))
+    except Exception as e:
+        log.warning(f'Failed to schedule user terminal reconciliation: {e}')
+
     # Mark application as ready to accept traffic from a startup perspective.
     if license_task:
         try:
@@ -586,6 +594,9 @@ async def lifespan(app: FastAPI):
 
     if hasattr(app.state, 'prefetch_tool_servers'):
         app.state.prefetch_tool_servers.cancel()
+
+    if hasattr(app.state, 'reconcile_user_terminals'):
+        app.state.reconcile_user_terminals.cancel()
 
     if hasattr(app.state, 'periodic_malloc_trim'):
         app.state.periodic_malloc_trim.cancel()

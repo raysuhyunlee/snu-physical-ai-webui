@@ -7,6 +7,7 @@ services:
     container_name: big-data-univ
     volumes:
       - big-data-univ:/app/backend/data
+      - /var/run/docker.sock:/var/run/docker.sock
     ports:
       - ${BIG_DATA_UNIV_PORT-3000}:8080
     environment:
