@@ -227,7 +227,6 @@
 		}
 		// Ollama is disabled in this deployment (soft removal).
 	};
-	};
 
 	let showRuntimeLogs = false;
 	let runtimeLogs = '';
