@@ -316,3 +316,6 @@ cypress/screenshots
 # Local temporary fixtures and screenshots
 /tmp/
 /artifacts/
+
+# Local Cline workspace (not tracked)
+.cline/
