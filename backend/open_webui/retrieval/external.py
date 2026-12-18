@@ -65,7 +65,7 @@ def _normalize_result(result: dict, mapping: dict, knowledge: KnowledgeModel, di
             'external': True,
         }
     )
-    # external results are not Open WebUI files, even when the payload carries a file_id
+    # external results are not Big Data Univ. files, even when the payload carries a file_id
     metadata.pop('file_id', None)
     if page is not None:
         metadata['page'] = page
@@ -392,7 +392,7 @@ async def _search_openai_vector_store(connection, auth_config, knowledge, vector
 
 
 async def _retrieve_openai(connection, auth_config, knowledge, query, count, embedding_function) -> list[dict]:
-    # The server embeds the query, so the Open WebUI embedding model is not involved.
+    # The server embeds the query, so the Big Data Univ. embedding model is not involved.
     source = (knowledge.meta or {}).get('external', {}).get('source') or {}
     vector_store_ids = get_vector_store_ids(source)
     if not vector_store_ids:

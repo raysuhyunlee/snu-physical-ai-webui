@@ -919,7 +919,7 @@ export async function templatesApi(path = '', method = 'GET', body?: unknown) {
 	return data;
 }
 
-// Managed machines: Open WebUI installs and runs Open Terminal on them, over SSH or on
+// Managed machines: Big Data Univ. installs and runs Open Terminal on them, over SSH or on
 // this computer (experimental).
 
 export type SSHTarget = { host: string; port: number; username: string };
@@ -999,11 +999,11 @@ export const probeSSHMachine = (token: string, target: SSHTarget) =>
 		target
 	);
 
-/** Create the machine's id and the key Open WebUI will log in with. */
+/** Create the machine's id and the key Big Data Univ. will log in with. */
 export const createSSHKeypair = (token: string) =>
 	managedMachineRequest<{ id: string; public_key: string }>(token, '/ssh/keypair', 'POST');
 
-/** Log in once with a password or private key to add Open WebUI's key. Neither is stored. */
+/** Log in once with a password or private key to add Big Data Univ.'s key. Neither is stored. */
 export const installSSHKey = (
 	token: string,
 	form: SSHTarget & {
@@ -1035,7 +1035,7 @@ export const installSSHMachine = (
 export const getLocalMachineDefaults = (token: string) =>
 	managedMachineRequest<{ start_dir: string; added: boolean }>(token, '/local');
 
-/** Install Open Terminal on the computer Open WebUI runs on (experimental). Empty start_dir: the project folder Open WebUI picks. */
+/** Install Open Terminal on the computer Big Data Univ. runs on (experimental). Empty start_dir: the project folder Big Data Univ. picks. */
 export const installLocalMachine = (
 	token: string,
 	form: { id: string; name?: string; version?: string; start_dir?: string; flags?: string }

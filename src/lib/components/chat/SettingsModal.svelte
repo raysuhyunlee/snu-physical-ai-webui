@@ -835,9 +835,7 @@
 <svelte:window on:resize={updateTabsFade} />
 
 <svelte:head>
-	<!-- LICENSE covers this Open WebUI browser-title identifier.
-	Do not alter, remove, obscure, or replace it except as LICENSE permits:
-	https://docs.openwebui.com/license. -->
+	
 	{#if modalShow}
 		<title
 			>{availableSettings.find((tab) => tab.id === selectedTab)?.title ?? $i18n.t('Settings')} / {$WEBUI_NAME}</title

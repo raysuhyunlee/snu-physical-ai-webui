@@ -117,9 +117,6 @@
 								alt=""
 								draggable="false"
 								on:error={(e) => {
-									// LICENSE covers this Open WebUI fallback logo.
-									// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-									// https://docs.openwebui.com/license.
 									if (!e.currentTarget.src.endsWith('/favicon.png'))
 										e.currentTarget.src = '/favicon.png';
 								}}

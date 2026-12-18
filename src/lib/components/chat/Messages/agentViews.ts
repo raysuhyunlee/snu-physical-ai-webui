@@ -294,7 +294,7 @@ const lines = (entries: Data[], line: (entry: Data) => string) =>
 
 const pathOf = (entry: Data) => str(entry.relative_path ?? entry.path ?? entry.name ?? entry.file);
 
-// Open WebUI's own Open Terminal tools and run_program, by name. Each finished result must have
+// Big Data Univ.'s own Open Terminal tools and run_program, by name. Each finished result must have
 // the shape they return, so a different tool with the same name keeps the generic card.
 export function terminalView(item: OutputItem, result: string): AgentView | null {
 	if (item.type !== 'function_call' || item.provider_data || item.native) return null;

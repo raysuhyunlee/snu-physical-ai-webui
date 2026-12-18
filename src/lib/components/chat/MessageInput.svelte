@@ -1097,7 +1097,7 @@
 			fileItem.session_id = sessionId;
 			fileItem.name = uploadedFile.path.split('/').pop() || fileItem.name;
 			fileItem.path = uploadedFile.path;
-			// An image, recording or video keeps pointing at its Open WebUI copy.
+			// An image, recording or video keeps pointing at its Big Data Univ. copy.
 			if (!fileItem.content_type) {
 				fileItem.id = uploadedFile.path;
 				fileItem.url = uploadedFile.path;
@@ -1224,7 +1224,7 @@
 			fileItem.type = 'filesystem';
 			fileItem.upload = file;
 			fileItem.machine_id = $selectedMachineId;
-			// Images, and media the models take as is, are also saved to Open WebUI, which sends them to the model.
+			// Images, and media the models take as is, are also saved to Big Data Univ., which sends them to the model.
 			if (isRasterImageContentType(file.type) || isNativeMedia(file.type)) {
 				try {
 					const uploadedMedia = await uploadFile(getAccessToken(), file, null, false);

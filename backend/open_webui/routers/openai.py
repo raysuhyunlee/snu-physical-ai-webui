@@ -627,12 +627,9 @@ async def speech(request: Request, user=Depends(get_verified_user)):
                 except Exception:
                     detail = f'External: {e}'
 
-            # LICENSE covers this Open WebUI error identifier.
-            # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-            # https://docs.openwebui.com/license.
             raise HTTPException(
                 status_code=r.status if r else 500,
-                detail=detail if detail else 'Open WebUI: Server Connection Error',
+                detail=detail if detail else 'Big Data Univ.: Server Connection Error',
             )
 
     except ValueError:
@@ -895,10 +892,7 @@ async def get_models(request: Request, url_idx: int | None = None, user=Depends(
         except aiohttp.ClientError as e:
             # ClientError covers all aiohttp requests issues
             log.exception(f'Client error: {str(e)}')
-            # LICENSE covers this Open WebUI error identifier.
-            # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-            # https://docs.openwebui.com/license.
-            raise HTTPException(status_code=500, detail='Open WebUI: Server Connection Error')
+            raise HTTPException(status_code=500, detail='Big Data Univ.: Server Connection Error')
         except Exception as e:
             log.exception(f'Unexpected error: {e}')
             error_detail = f'Unexpected error: {str(e)}'
@@ -1347,7 +1341,7 @@ def convert_to_responses_payload(payload: dict) -> dict:
                 elif part.get('type') == 'input_audio':
                     content_parts.append(part)
                 elif part.get('type') == 'file':
-                    # OpenAI-compatible proxy path only. Open WebUI attachments are handled
+                    # OpenAI-compatible proxy path only. Big Data Univ. attachments are handled
                     # separately via metadata.files/RAG and must not be converted here.
                     file = part.get('file')
                     if isinstance(file, dict):
@@ -2134,12 +2128,9 @@ async def proxy(path: str, request: Request, user=Depends(get_verified_user)):
         raise
     except Exception as e:
         log.exception(e)
-        # LICENSE covers this Open WebUI error identifier.
-        # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-        # https://docs.openwebui.com/license.
         raise HTTPException(
             status_code=r.status if r else 500,
-            detail='Open WebUI: Server Connection Error',
+            detail='Big Data Univ.: Server Connection Error',
         )
     finally:
         if not streaming:

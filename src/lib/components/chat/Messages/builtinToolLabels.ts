@@ -1,4 +1,4 @@
-// Fixed labels for Open WebUI's own builtin tools, used when the model wrote none.
+// Fixed labels for Big Data Univ.'s own builtin tools, used when the model wrote none.
 // Each t() call is a literal key so the i18n parser picks it up.
 // A manage_ tool has a label per method; its plain one shows until the method is known.
 
@@ -7,7 +7,7 @@ import { isMachineRef } from '$lib/utils/machines';
 type Translate = (key: string) => string;
 type Labels = [running: string, done: string, failed: string];
 
-// These come from the machine, not from Open WebUI.
+// These come from the machine, not from Big Data Univ.
 const MACHINE_TOOLS = ['display_file', 'manage_browser', 'manage_terminal', 'manage_desktop'];
 
 const labels = (t: Translate, name: string): Labels | null => {

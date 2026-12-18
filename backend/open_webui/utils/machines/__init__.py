@@ -90,7 +90,7 @@ MAX_AGENTS_MD_BYTES = 32 * 1024
 
 log = logging.getLogger(__name__)
 
-# Machines Open WebUI installed Open Terminal on itself (see managed.py).
+# Machines Big Data Univ. installed Open Terminal on itself (see managed.py).
 MANAGED_SCHEMES = ('ssh://', 'local://')
 
 
@@ -860,14 +860,14 @@ async def filter_user_terminal_tools(request, user, tools: dict, metadata: dict,
             'spec': {
                 **tool['spec'],
                 'description': tool['spec'].get('description', '')
-                + "\nReads the user's Open WebUI Terminal tab, separate from the Desktop. "
+                + "\nReads the user's Big Data Univ. Terminal tab, separate from the Desktop. "
                 'Use this tool when the user refers to an open terminal tab.',
             },
         }
 
 
 async def upload_files_to_machine(request, user, files: list[dict], metadata: dict, extra_params: dict):
-    """Copy Open WebUI files to the selected terminal, adding machine_path or machine_error to each entry."""
+    """Copy Big Data Univ. files to the selected terminal, adding machine_path or machine_error to each entry."""
     if not metadata.get('machine_id') or not files:
         return
     try:
@@ -892,11 +892,11 @@ async def upload_files_to_machine(request, user, files: list[dict], metadata: di
                 entry['machine_path'] = result['path']
             except Exception as error:
                 log.warning('File terminal upload failed (%s)', type(error).__name__)
-                entry['machine_error'] = 'File saved in Open WebUI, but upload to the selected terminal failed.'
+                entry['machine_error'] = 'File saved in Big Data Univ., but upload to the selected terminal failed.'
     except Exception as error:
         log.warning('File terminal unavailable (%s)', type(error).__name__)
         for entry in files:
-            entry['machine_error'] = 'File saved in Open WebUI, but the selected terminal is unavailable.'
+            entry['machine_error'] = 'File saved in Big Data Univ., but the selected terminal is unavailable.'
 
 
 async def save_tool_result_to_machine(request, user, metadata: dict | None, content: str) -> str | None:
@@ -938,7 +938,7 @@ async def _read_from_machine(
 
     resolved = await resolve_machine_connection(request, user, metadata)
     if not resolved:
-        raise ValueError('Reading files requires a machine connection reachable by Open WebUI.')
+        raise ValueError('Reading files requires a machine connection reachable by Big Data Univ.')
     connection, headers, cookies = resolved
     base_url = get_machine_url(connection)
     async with get_machine_client(

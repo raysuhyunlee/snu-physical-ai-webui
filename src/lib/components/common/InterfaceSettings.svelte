@@ -109,7 +109,6 @@
 
 	// Admin - Show Update Available Toast
 	let showUpdateToast = true;
-	let showChangelog = true;
 
 	// File
 	let defaultUploadContext: 'full' | 'focused' = 'focused';
@@ -172,7 +171,6 @@
 			'fontFamily',
 			'hapticFeedback',
 			'highContrastMode',
-			'showChangelog',
 			'showChatTitleInTab',
 			'showUpdateToast',
 			'textScale',
@@ -415,7 +413,6 @@
 
 		showUsername = currentSettings?.showUsername ?? false;
 		showUpdateToast = currentSettings?.showUpdateToast ?? true;
-		showChangelog = currentSettings?.showChangelog ?? true;
 
 		showEmojiInCall = currentSettings?.showEmojiInCall ?? false;
 		voiceInterruption = currentSettings?.voiceInterruption ?? false;
@@ -852,28 +849,6 @@
 				</p>
 			</div>
 
-			<div>
-				<div class={settingRowClass}>
-					<label id="whats-new-label" class={settingLabelClass} for="whats-new-label-control">
-						{$i18n.t(`Show "What's New" Modal on Login`)}
-					</label>
-
-					<div class={settingControlClass}>
-						<Switch
-							ariaLabelledbyId="whats-new-label"
-							tooltip={true}
-							bind:state={showChangelog}
-							inherited={isDefaultSetting('showChangelog')}
-							on:change={() => {
-								saveSettings({ showChangelog });
-							}}
-						/>
-					</div>
-				</div>
-				<p class={settingDescriptionClass}>
-					{$i18n.t('Open the changelog modal after sign-in when enabled.')}
-				</p>
-			</div>
 		{/if}
 	</InterfaceSettingsSection>
 

@@ -28,7 +28,7 @@ export UV_INSTALL_DIR="$ROOT/bin" UV_TOOL_DIR="$ROOT/tools" UV_TOOL_BIN_DIR="$RO
 if [ ! -x "$ROOT/bin/uv" ]; then
   curl -LsSf "https://astral.sh/uv/__OPEN_WEBUI_UV_VERSION__/install.sh" | sh >/dev/null
 fi
-# VERSION is "latest" (newest release, at least the minimum Open WebUI needs) or an exact version.
+# VERSION is "latest" (newest release, at least the minimum Big Data Univ. needs) or an exact version.
 INSTALLED="$(cat "$ROOT/version" 2>/dev/null || true)"
 if [ "$VERSION" = latest ] || [ "$INSTALLED" != "$VERSION" ]; then
   if [ "$VERSION" = latest ]; then SPEC="open-terminal>=__OPEN_WEBUI_MIN_VERSION__"; else SPEC="open-terminal==$VERSION"; fi
@@ -63,7 +63,7 @@ printf '%s' '__OPEN_WEBUI_API_KEY__' > "$ROOT/api-key"
 cat > "$ROOT/start.sh" <<'EOF'
 #!/bin/sh
 # Idempotent: returns once our server is accepting on api.sock. Called on every tunnel open,
-# possibly by several Open WebUI workers at once; exactly one of them launches the server.
+# possibly by several Big Data Univ. workers at once; exactly one of them launches the server.
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SOCK="$ROOT/run/api.sock"
 MATCH="open-terminal run --ipc $SOCK"

@@ -24,7 +24,7 @@
 	const show = (identity: { name: string; email: string; saved: boolean }) => {
 		isSaved = identity.saved;
 		saved = { name: identity.name, email: identity.email };
-		// Not saved yet: suggest the GitHub account's, else this Open WebUI account's.
+		// Not saved yet: suggest the GitHub account's, else this Big Data Univ. account's.
 		name = identity.name || $user?.name || '';
 		email = identity.email || $user?.email || '';
 	};

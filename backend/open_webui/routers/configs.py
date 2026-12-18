@@ -234,7 +234,7 @@ async def get_connector_auth(request: Request, form_data: ConnectorAuthForm, use
     """How an MCP server wants to be signed in to, read from the server itself.
 
     OAuth when it points to an authorization server, in the MCP authorization spec's order: `oauth_2.1_cimd` if that
-    server takes Client ID Metadata Documents and Open WebUI is served over HTTPS, `oauth_2.1` if it takes dynamic
+    server takes Client ID Metadata Documents and Big Data Univ. is served over HTTPS, `oauth_2.1` if it takes dynamic
     client registration, else `oauth_2.1_static`. Otherwise `bearer` if an anonymous request is refused, else `none`.
     """
     try:

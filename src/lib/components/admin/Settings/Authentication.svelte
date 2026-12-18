@@ -715,9 +715,7 @@
 					</AdminSettingField>
 				{/if}
 
-				<!-- LICENSE covers this Open WebUI wordmark.
-					Do not alter, remove, obscure, or replace it except as LICENSE permits:
-					https://docs.openwebui.com/license. -->
+				
 				<AdminSettingRow
 					label={$i18n.t('settings.admin.authentication.enableGroupManagement.label')}
 					description={$i18n.t('settings.admin.authentication.enableGroupManagement.description')}
@@ -783,7 +781,7 @@
 					{#if oauthConfig.ENABLE_OAUTH}
 						<p class="text-xs text-base-500 dark:text-base-400">
 							{$i18n.t(
-								'Restart all Open WebUI instances to apply changes to the provider connection settings.'
+								'Restart all Big Data Univ. instances to apply changes to the provider connection settings.'
 							)}
 						</p>
 						<div class="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
@@ -967,9 +965,7 @@
 							/>
 						</AdminSettingField>
 
-						<!-- LICENSE covers this Open WebUI wordmark.
-						Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						https://docs.openwebui.com/license. -->
+						
 						<AdminSettingRow
 							label={$i18n.t('settings.admin.authentication.roleMapping.label')}
 							description={$i18n.t('settings.admin.authentication.roleMapping.description')}
@@ -1024,9 +1020,7 @@
 							</AdminSettingField>
 						{/if}
 
-						<!-- LICENSE covers this Open WebUI wordmark.
-						Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						https://docs.openwebui.com/license. -->
+						
 						<AdminSettingRow
 							label={$i18n.t('settings.admin.authentication.enableOauthGroupManagement.label')}
 							description={$i18n.t(

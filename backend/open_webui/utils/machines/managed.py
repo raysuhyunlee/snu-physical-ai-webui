@@ -1,7 +1,7 @@
-"""Machines Open WebUI installs Open Terminal on itself: over SSH, or on this computer.
+"""Machines Big Data Univ. installs Open Terminal on itself: over SSH, or on this computer.
 
 Both kinds share one install script (bootstrap.sh) and one lifecycle; only how the script
-runs differs: ssh.SSHHost runs it over SSH, local.LocalHost on the computer Open WebUI runs
+runs differs: ssh.SSHHost runs it over SSH, local.LocalHost on the computer Big Data Univ. runs
 on. Open Terminal listens on a Unix socket (no TCP port). The machine lives in
 machines.connections with url ssh://<id> or local://<id>, so every machine feature works
 unchanged.
@@ -29,7 +29,7 @@ from open_webui.utils.machines import MachineError, local, ssh
 log = logging.getLogger(__name__)
 
 # Machines install the latest Open Terminal by default, or a version the admin pins.
-# This is the oldest one Open WebUI works with (first with `open-terminal bridge`).
+# This is the oldest one Big Data Univ. works with (first with `open-terminal bridge`).
 MIN_OPEN_TERMINAL_VERSION = '0.17.21'
 UV_VERSION = '0.13.9'
 CONNECTIONS = 'machines.connections'
@@ -73,7 +73,7 @@ def requested_version(value: str | None) -> str:
     if not re.fullmatch(r'\d+\.\d+\.\d+', value):
         raise MachineError('Use "latest" or a version like 0.17.21.')
     if tuple(map(int, value.split('.'))) < tuple(map(int, MIN_OPEN_TERMINAL_VERSION.split('.'))):
-        raise MachineError(f'Open WebUI needs Open Terminal {MIN_OPEN_TERMINAL_VERSION} or newer.')
+        raise MachineError(f'Big Data Univ. needs Open Terminal {MIN_OPEN_TERMINAL_VERSION} or newer.')
     return value
 
 
@@ -86,14 +86,14 @@ def clean_start_dir(value: str | None) -> str:
 
 
 def clean_flags(value: str | None) -> str:
-    """Extra flags for `open-terminal run`, quoted for the shell. Open WebUI sets the socket and the key itself."""
+    """Extra flags for `open-terminal run`, quoted for the shell. Big Data Univ. sets the socket and the key itself."""
     try:
         flags = shlex.split(value or '')
     except ValueError as error:
         raise MachineError(f'Could not read the flags: {error}.') from error
     for flag in flags:
         if flag.split('=')[0] in ('--ipc', '--api-key'):
-            raise MachineError(f'Open WebUI sets {flag.split("=")[0]} itself.')
+            raise MachineError(f'Big Data Univ. sets {flag.split("=")[0]} itself.')
     return shlex.join(flags)
 
 
@@ -241,7 +241,7 @@ async def _wait_healthy(path: str, seconds: float = 60):
 
 
 class Tunnel:
-    """The socket Open WebUI talks to: the local end of an SSH tunnel, or (conn None) Open Terminal's own socket."""
+    """The socket Big Data Univ. talks to: the local end of an SSH tunnel, or (conn None) Open Terminal's own socket."""
 
     def __init__(self, conn, path: str, server=None):
         self.conn, self.path, self.server = conn, path, server
@@ -643,6 +643,6 @@ async def uninstall(machine_id: str):
 
 
 async def remove(machine_id: str):
-    """Remove the machine from Open WebUI only (for machines that are gone or unreachable)."""
+    """Remove the machine from Big Data Univ. only (for machines that are gone or unreachable)."""
     await Config.upsert({CONNECTIONS: [c for c in await list_connections() if c.get('id') != machine_id]})
     await forget(machine_id)

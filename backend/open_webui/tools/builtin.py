@@ -1,5 +1,5 @@
 """
-Built-in tools for Open WebUI.
+Built-in tools for Big Data Univ.
 
 These tools are automatically available when native function calling is enabled.
 
@@ -144,10 +144,7 @@ async def notify(
         return 'Notification failed: user not found.'
 
     app_name = getattr(getattr(__request__, 'app', None), 'state', None)
-    # LICENSE covers this Open WebUI notification identifier.
-    # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-    # https://docs.openwebui.com/license.
-    app_name = getattr(app_name, 'WEBUI_NAME', 'Open WebUI')
+    app_name = getattr(app_name, 'WEBUI_NAME', 'Big Data Univ.')
     try:
         result = await notify_target(user_id, message, target=target, title=title, app_name=app_name)
         return f'Notification sent to {result.get("target_id")}.'
@@ -1924,12 +1921,12 @@ async def manage_artifact(
     - {"op": "edit", "path": "index.html", "old_text": "...", "new_text": "..."}: replace text that occurs exactly once. Prefer this to writing a file again.
     - {"op": "delete", "path": "old.js"}: remove a file or folder.
     The page is index.html. It may use other files by relative path, such as "assets/app.js"; build with relative paths too (vite build --base=./).
-    The page runs in a sandbox without localStorage, cookies or access to Open WebUI. Scripts get window.openwebui instead:
+    The page runs in a sandbox without localStorage, cookies or access to Big Data Univ. Scripts get window.openwebui instead:
     - await openwebui.get(key), await openwebui.set(key, value): JSON values saved with the artifact, the same for everyone who opens it; null removes a key. Only people who can edit the artifact can set, so handle a rejected set.
     - openwebui.watch(key, callback): calls back with the value now and whenever it changes, from anyone or from you.
     - await openwebui.call("connector.tool", args): calls one of the artifact's tools as the person viewing, who approves them first; one that changes something asks every time. It rejects when refused or unavailable, so show that. The user's own tasks, events, notes and chats are tools too, such as "builtin.search_tasks".
     - openwebui.context.theme is "light" or "dark", also on <html data-theme>; the openwebui:contextchange event tells of a change. Support both.
-    Pages start with Open WebUI's font, text sizes, colors and controls, for light and dark, in a centered column (body margin 0 makes it full width). Plain HTML already fits in: buttons are muted text, type="submit" is the filled one, inputs have no box, aria-pressed="true" marks the active tab, and role="switch" on a checkbox makes a switch. Lay it out however suits the task, flat and compact, without decoration or boxes around everything. Use rem, and var(--owui-X) for colors: background, surface, text, muted, border, track, accent, green, amber or red. Never set font-family or font-weight: text is always the app's font at regular weight. Any style the user asks for comes first.
+    Pages start with Big Data Univ.'s font, text sizes, colors and controls, for light and dark, in a centered column (body margin 0 makes it full width). Plain HTML already fits in: buttons are muted text, type="submit" is the filled one, inputs have no box, aria-pressed="true" marks the active tab, and role="switch" on a checkbox makes a switch. Lay it out however suits the task, flat and compact, without decoration or boxes around everything. Use rem, and var(--owui-X) for colors: background, surface, text, muted, border, track, accent, green, amber or red. Never set font-family or font-weight: text is always the app's font at regular weight. Any style the user asks for comes first.
     When the user wants a widget or something for their Home, also write widget.html: a compact page that shares the saved data and is shown in a tile, while index.html is the full view. The user drags a tile to any size from about 180x148 px up to the full width of 750 px, so lay it out with flex or grid and media queries: show the one thing that matters when it is small and more when there is room, never a scrollbar. It starts with the same font, colors and controls, smaller and with no margin to spare, and sits directly on Home without a border, card or background. Show one thing. A click opens index.html unless it lands on a link, button or input, so use those for anything that can be done in the tile. The user adds it with Add to Home in the artifact's menu.
     tools lists every tool the page calls, such as ["gmail.search_emails"], and replaces the earlier list. Call a tool yourself first to see what it returns. A page with tools can reach only its own files: no CDN, outside image or fetch, so include libraries as files. A page without tools may load scripts from a CDN.
     Start workers from a blob, not a file. Put text from tools or people in the page with textContent, never innerHTML.

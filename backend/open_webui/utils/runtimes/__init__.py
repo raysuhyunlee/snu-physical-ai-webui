@@ -108,7 +108,7 @@ async def offers(info: dict, only: str | None = None) -> dict[str, dict]:
         answer = await get_catalog(f'v1/runtimes{"/" + only if only else ""}?{urlencode(_machine(info))}')
         found, error = {a['id']: a for a in ([answer] if only else answer['runtimes'])}, None
     except HTTPException as e:
-        found, error = {}, f"Couldn't reach the Open WebUI catalog: {e.detail}"
+        found, error = {}, f"Couldn't reach the Big Data Univ. catalog: {e.detail}"
     result = {}
     for type in [only] if only else TYPES:
         offer = {'type': type, 'name': TYPES[type]['name'], 'website': TYPES[type]['website']}
@@ -119,7 +119,7 @@ async def offers(info: dict, only: str | None = None) -> dict[str, dict]:
         if error:
             pass
         elif not build:
-            offer['reason'] = entry.get('reason') or 'Not in the Open WebUI catalog.'
+            offer['reason'] = entry.get('reason') or 'Not in the Big Data Univ. catalog.'
         elif missing:
             offer['reason'] = f'Install {" and ".join(missing)} on this computer first.'
         elif not all(file['url'].startswith(TYPES[type]['releases']) for file in build['files']):
@@ -313,7 +313,7 @@ async def huggingface_search(query: str) -> list[dict]:
         try:
             return (await get_catalog('v1/huggingface/models'))['models']
         except HTTPException as error:
-            raise MachineError(f"Couldn't reach the Open WebUI catalog: {error.detail}")
+            raise MachineError(f"Couldn't reach the Big Data Univ. catalog: {error.detail}")
     session = await get_session()
     params = {
         'filter': 'gguf',

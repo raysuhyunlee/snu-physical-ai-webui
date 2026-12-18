@@ -31,7 +31,6 @@
 	import { generateInitialsImage, canvasPixelTest, getUserTimezone } from '$lib/utils';
 
 	import Spinner from '$lib/components/common/Spinner.svelte';
-	import OnBoarding from '$lib/components/OnBoarding.svelte';
 	import {
 		labelClass,
 		inputClass,
@@ -46,7 +45,7 @@
 
 	let loaded = false;
 
-	let mode = $config?.features.enable_ldap ? 'ldap' : 'signin';
+	let mode = $config?.features.enable_ldap ? 'ldap' : ($config?.onboarding ?? false) ? 'signup' : 'signin';
 
 	let form = null;
 
@@ -155,8 +154,6 @@
 		}
 	};
 
-	let onboarding = false;
-
 	onMount(async () => {
 		const redirectPath = $page.url.searchParams.get('redirect');
 		const logout = $page.url.searchParams.get('state') === 'logout';
@@ -229,28 +226,16 @@
 
 		if (($config?.features?.auth_trusted_header ?? false) || $config?.features?.auth === false) {
 			await signInHandler();
-		} else {
-			onboarding = $config?.onboarding ?? false;
 		}
 	});
 </script>
 
 <svelte:head>
-	<!-- LICENSE covers this Open WebUI browser-title identifier.
-	Do not alter, remove, obscure, or replace it except as LICENSE permits:
-	https://docs.openwebui.com/license. -->
+	
 	<title>
 		{`${$WEBUI_NAME}`}
 	</title>
 </svelte:head>
-
-<OnBoarding
-	bind:show={onboarding}
-	getStartedHandler={() => {
-		onboarding = false;
-		mode = $config?.features.enable_ldap ? 'ldap' : 'signup';
-	}}
-/>
 
 <div class="w-full h-dvh text-white relative" id="auth-page">
 	<div id="main-content" tabindex="-1" class="sr-only start-0 top-0"></div>
@@ -258,7 +243,7 @@
 
 	<div class="w-full absolute top-0 start-0 end-0 h-8 drag-region" />
 
-	{#if loaded && !onboarding}
+	{#if loaded}
 		<div
 			class="fixed inset-0 h-dvh overflow-y-auto bg-transparent w-full z-50 text-base-900 dark:text-base-100"
 			id="auth-container"
@@ -300,9 +285,7 @@
 						<div id="auth-login-card" class="my-auto w-full sm:max-w-xs">
 							{#if $config?.metadata?.auth_logo_position === 'center'}
 								<div class="flex justify-center mb-6">
-									<!-- LICENSE covers this Open WebUI sign-in logo.
-									Do not alter, remove, obscure, or replace it except as LICENSE permits:
-									https://docs.openwebui.com/license. -->
+									
 									<img
 										id="logo"
 										crossorigin="anonymous"
@@ -677,9 +660,7 @@
 			>
 				<div class="flex space-x-2">
 					<div class=" self-center">
-						<!-- LICENSE covers this Open WebUI sign-in logo.
-						Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						https://docs.openwebui.com/license. -->
+						
 						<img
 							id="logo"
 							crossorigin="anonymous"

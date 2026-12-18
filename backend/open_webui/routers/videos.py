@@ -177,7 +177,7 @@ class CreateVideoForm(BaseModel):
     seconds: int | None = None
     size: str | None = None
     # Starting frame or reference images, then reference videos and audio (ComfyUI workflows that map them):
-    # data URLs, URLs or Open WebUI files.
+    # data URLs, URLs or Big Data Univ. files.
     image: str | list[str] | None = None
     video: str | list[str] | None = None
     audio: str | list[str] | None = None

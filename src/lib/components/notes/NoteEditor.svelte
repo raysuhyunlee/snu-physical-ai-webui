@@ -1451,9 +1451,7 @@ ${content}
 	import PageTitle from '$lib/components/common/PageTitle.svelte';
 </script>
 
-<!-- LICENSE covers this Open WebUI browser-title identifier.
-	Do not alter, remove, obscure, or replace it except as LICENSE permits:
-	https://docs.openwebui.com/license. -->
+
 <PageTitle
 	title={note?.title
 		? `${note?.title.length > 30 ? `${note?.title.slice(0, 30)}...` : note?.title} / ${$WEBUI_NAME}`

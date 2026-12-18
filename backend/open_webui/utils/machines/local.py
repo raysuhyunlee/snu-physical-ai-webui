@@ -1,7 +1,7 @@
-"""Local machines: Open Terminal on the server Open WebUI runs on (experimental, opt-in).
+"""Local machines: Open Terminal on the server Big Data Univ. runs on (experimental, opt-in).
 
-Like Open WebUI Computer, it serves the machine it runs on and starts in your project
-folder. It only makes sense for a single Open WebUI instance.
+Like Big Data Univ. Computer, it serves the machine it runs on and starts in your project
+folder. It only makes sense for a single Big Data Univ. instance.
 
 The install lives in ~/.open-webui/<id>, like SSH machines. In Docker, home is wiped when
 the container is recreated, so it lives in the data volume instead.
@@ -21,7 +21,7 @@ from open_webui.utils.machines import MachineError
 # ~104-byte limit for Unix socket paths.
 BASE = Path(DATA_DIR).resolve() / 'machines' if DOCKER else Path.home() / '.open-webui'
 
-# Only what Open Terminal needs. Open WebUI's own settings (WEBUI_SECRET_KEY, DATABASE_URL,
+# Only what Open Terminal needs. Big Data Univ.'s own settings (WEBUI_SECRET_KEY, DATABASE_URL,
 # OAuth secrets, ...) are not passed down to it.
 ENV = {
     'HOME': os.environ.get('HOME') or '/root',
@@ -39,14 +39,14 @@ def root_for(machine_id: str) -> str:
 
 
 def default_start_dir() -> str:
-    """Where sessions start, like Open WebUI Computer: your project, not Open WebUI's own files."""
+    """Where sessions start, like Big Data Univ. Computer: your project, not Big Data Univ.'s own files."""
     if Path('/workspace').is_dir():
         return '/workspace'  # the Docker docs mount the project here
     if DOCKER:
         path = Path(DATA_DIR).resolve() / 'workspace'  # kept across image updates
         path.mkdir(parents=True, exist_ok=True)
         return str(path)
-    return os.getcwd()  # the folder Open WebUI was started from
+    return os.getcwd()  # the folder Big Data Univ. was started from
 
 
 class _Process:
@@ -91,7 +91,7 @@ class LocalHost:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.STDOUT,
             env=ENV,
-            # Its own session: Ctrl-C or a reload of Open WebUI leaves Open Terminal running.
+            # Its own session: Ctrl-C or a reload of Big Data Univ. leaves Open Terminal running.
             start_new_session=True,
         )
         proc.stdin.write(script.encode())  # stdin, not argv: the API key never shows up in `ps`
@@ -115,4 +115,4 @@ class LocalHost:
         return root == root_for(machine_id)
 
     async def transport(self, root: str) -> None:
-        return None  # Open WebUI connects to the socket directly
+        return None  # Big Data Univ. connects to the socket directly

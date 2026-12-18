@@ -167,10 +167,8 @@
 						href="https://docs.openwebui.com/contributing#translate-the-ui"
 						target="_blank"
 					>
-						<!-- LICENSE covers this Open WebUI wordmark.
-						Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						https://docs.openwebui.com/license. -->
-						{$i18n.t('Help us translate Open WebUI!')}
+						
+						{$i18n.t('Help us translate Big Data Univ.!')}
 					</a>
 				</div>
 			{/if}

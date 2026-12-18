@@ -382,9 +382,7 @@
 	{/if}
 
 	{#if showIdentifier}
-		<!-- LICENSE covers this Open WebUI footer identifier.
-		Do not alter, remove, obscure, or replace it except as LICENSE permits:
-		https://docs.openwebui.com/license. -->
+		
 		<div class="mt-2 text-xs text-base-600 dark:text-base-400">
 			{$WEBUI_NAME} ‧ v{WEBUI_VERSION}
 		</div>

@@ -44,7 +44,7 @@
 		setTitleEditor: (snippet) => (titleEditor = snippet),
 		setRename: (handler) => (rename = handler),
 		setTitle: (title) => {
-			for (const brand of [$WEBUI_NAME, 'Open WebUI']) {
+			for (const brand of [$WEBUI_NAME, 'Big Data Univ.']) {
 				for (const separator of [' / ', ' · ']) {
 					if (title.endsWith(separator + brand))
 						title = title.slice(0, -(separator + brand).length);

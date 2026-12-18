@@ -1,4 +1,4 @@
-"""Machines: Open Terminal servers that Open WebUI reaches and proxies.
+"""Machines: Open Terminal servers that Big Data Univ. reaches and proxies.
 
 Mounted at /api/v1/machines.
 
@@ -66,7 +66,7 @@ STRIPPED_RESPONSE_HEADERS = frozenset(
 
 
 # ---------------------------------------------------------------------------
-# Managed machines (admin): Open WebUI installs Open Terminal on a machine it reaches by SSH,
+# Managed machines (admin): Big Data Univ. installs Open Terminal on a machine it reaches by SSH,
 # or on this computer (experimental). /managed/{id}/... works for both kinds.
 # Registered before the /{server_id}/... proxy routes so they are not forwarded upstream.
 # ---------------------------------------------------------------------------
@@ -91,7 +91,7 @@ class Pinned(SSHTarget):
 class InstallKeyForm(Pinned):
     id: str = Field(pattern=SSH_MACHINE_ID)
     public_key: str
-    # One of these logs in once to add Open WebUI's key. Neither is stored.
+    # One of these logs in once to add Big Data Univ.'s key. Neither is stored.
     password: str = Field('', max_length=1024)
     private_key: str = Field('', max_length=16384)
     passphrase: str = Field('', max_length=1024)
@@ -112,7 +112,7 @@ class LocalForm(BaseModel):
     id: str = Field(pattern=SSH_MACHINE_ID)  # picked by the browser so it can follow progress from the start
     name: str = Field('', max_length=100)
     version: str = Field('latest', max_length=20)
-    start_dir: str = Field('', max_length=1024)  # empty: the project folder Open WebUI picks
+    start_dir: str = Field('', max_length=1024)  # empty: the project folder Big Data Univ. picks
     flags: str = Field('', max_length=1024)
 
 
@@ -213,7 +213,7 @@ async def get_local_machine_defaults(user=Depends(get_admin_user)):
 
 @router.post('/local')
 async def create_local_machine(request: Request, form: LocalForm, user=Depends(get_admin_user)):
-    """Install Open Terminal on the computer Open WebUI runs on. Experimental; single instance only."""
+    """Install Open Terminal on the computer Big Data Univ. runs on. Experimental; single instance only."""
     connections = await managed.list_connections()
     if any(managed.kind(c) == 'local' for c in connections):
         raise HTTPException(409, 'A local machine is already added.')
@@ -576,7 +576,7 @@ async def _proxy_machine(server_id, path, request, user, *, context, browser_aut
     if session_id:
         headers['X-Session-Id'] = session_id
     if safe_path == 'api/terminals' and request.method == 'POST':
-        # The terminal tab's shell reaches Open WebUI back through the machine's tunnel, with `owui`.
+        # The terminal tab's shell reaches Big Data Univ. back through the machine's tunnel, with `owui`.
         from open_webui.utils.machines.tunnel import get_tunnel
 
         await get_tunnel(request, user, {**context, 'machine_id': server_id})

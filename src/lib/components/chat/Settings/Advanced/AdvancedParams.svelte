@@ -544,7 +544,7 @@
 		? 'grid grid-cols-1 gap-x-5 gap-y-1 pb-safe-bottom text-xs text-base-900 dark:text-base-100 sm:grid-cols-2 lg:grid-cols-3'
 		: 'space-y-1 pb-safe-bottom text-xs text-base-900 dark:text-base-100'}
 >
-	<!-- Open WebUI's own settings are always listed. -->
+	<!-- Big Data Univ.'s own settings are always listed. -->
 	<div>
 		{@render defaultRow(
 			$i18n.t('settings.personal.general.parameters.streamChatResponse.label'),

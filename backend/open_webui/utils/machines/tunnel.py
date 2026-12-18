@@ -1,6 +1,6 @@
-"""A tunnel to a machine, so programs on it reach Open WebUI at a local address.
+"""A tunnel to a machine, so programs on it reach Big Data Univ. at a local address.
 
-Open WebUI opens it to Open Terminal's /tunnel, so the machine needs no route to Open WebUI. Open Terminal
+Big Data Univ. opens it to Open Terminal's /tunnel, so the machine needs no route to Big Data Univ. Open Terminal
 listens on 127.0.0.1 and sends each local request back as a stream on that socket, in the packets Tether
 uses. The process holding the socket answers it as the machine's user.
 """
@@ -57,7 +57,7 @@ class Tunnel:
         self.user_id = user_id
         self.connection_id = connection_id
         self.id = self.url = self.ws = None
-        # Keeps other OS users on the machine out of the local port. Open WebUI never accepts it.
+        # Keeps other OS users on the machine out of the local port. Big Data Univ. never accepts it.
         self.token = secrets.token_urlsafe(32)
         self.streams = {}
         self.answers = set()
@@ -125,12 +125,12 @@ class Tunnel:
                 task.cancel()
 
     async def answer(self, header, queue):
-        """Answer one request from the machine with Open WebUI's own app."""
+        """Answer one request from the machine with Big Data Univ.'s own app."""
         stream = header['stream']
         # Decoded, as ASGI's `path` is.
         path = unquote(header.get('path', ''))
         try:
-            # Signing in here would turn access to a machine into an Open WebUI account.
+            # Signing in here would turn access to a machine into an Big Data Univ. account.
             if path.startswith(('/api/v1/auths', '/oauth/')):
                 while (await queue.get())[0]['type'] == 'data':
                     pass
@@ -194,7 +194,7 @@ class Tunnel:
         except Exception:
             log.exception('Machine tunnel request failed')
             with suppress(Exception):
-                await self.send(stream, 'error', message='Open WebUI could not answer')
+                await self.send(stream, 'error', message='Big Data Univ. could not answer')
         finally:
             self.streams.pop(stream, None)
 

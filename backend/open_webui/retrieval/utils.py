@@ -1336,7 +1336,7 @@ async def get_app_reranking_function(app, user=None):
 
 
 # UUIDs, SHA-256 digests, and prefixed variants thereof all fit [A-Za-z0-9_-].
-# Anything else cannot be a real Open WebUI collection and could break out of
+# Anything else cannot be a real Big Data Univ. collection and could break out of
 # a Milvus expression literal.
 _SAFE_COLLECTION_NAME_RE = re.compile(r'^[A-Za-z0-9_-]{1,255}$')
 

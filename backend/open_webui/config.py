@@ -125,9 +125,6 @@ for file_path in STATIC_SOURCE_DIR.glob('**/*'):
         except Exception as e:
             logging.error(f'An error occurred: {e}')
 
-# LICENSE covers copied Open WebUI logo/favicon assets.
-# Do not alter, remove, obscure, or replace them except as LICENSE permits:
-# https://docs.openwebui.com/license.
 frontend_favicon = STATIC_SOURCE_DIR / 'favicon.png'
 
 if frontend_favicon.exists():
@@ -189,9 +186,6 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 # CUSTOM_NAME (Legacy)
 
-# LICENSE covers this legacy Open WebUI branding path.
-# Do not alter, remove, obscure, or replace it except as LICENSE permits:
-# https://docs.openwebui.com/license.
 CUSTOM_NAME = os.getenv('CUSTOM_NAME', '')
 
 if CUSTOM_NAME:
@@ -247,7 +241,7 @@ if OLLAMA_BASE_URL == '' and OLLAMA_API_BASE_URL != '':
 if ENV == 'prod':
     if OLLAMA_BASE_URL == '/ollama' and not K8S_FLAG:
         if USE_OLLAMA_DOCKER.lower() == 'true':
-            # if you use all-in-one docker container (Open WebUI + Ollama)
+            # if you use all-in-one docker container (Big Data Univ. + Ollama)
             # with the docker build arg USE_OLLAMA=true (--build-arg="USE_OLLAMA=true") this only works with http://localhost:11434
             OLLAMA_BASE_URL = 'http://localhost:11434'
         else:
@@ -2316,7 +2310,7 @@ if CORS_ALLOW_ORIGIN == ['*']:
         '    Any page on a sibling subdomain, or on another port of this host, can silently read\n'
         "    a signed-in user's chats and other data, just by being open in their browser.\n"
         "    With WEBUI_AUTH_COOKIE_SAME_SITE='none', ANY website may be able to.\n"
-        '    DO NOT RUN THIS IN PRODUCTION. Set it to the exact URL people use to open Open WebUI:\n'
+        '    DO NOT RUN THIS IN PRODUCTION. Set it to the exact URL people use to open Big Data Univ.:\n'
         "    CORS_ALLOW_ORIGIN='https://chat.example.com'\n"
     )
 else:

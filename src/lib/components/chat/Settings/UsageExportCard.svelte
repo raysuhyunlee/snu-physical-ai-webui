@@ -468,7 +468,7 @@
 
 		<div class="mt-auto flex justify-between gap-[24px] text-[14px] text-[#7a7a7a]">
 			<div>{$i18n.t('{{count}} models used', { count: modelsUsed })}</div>
-			{#if $WEBUI_NAME.includes('Open WebUI')}
+			{#if $WEBUI_NAME.includes('Big Data Univ.')}
 				<div>openwebui.com</div>
 			{/if}
 		</div>

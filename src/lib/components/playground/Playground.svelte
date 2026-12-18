@@ -11,9 +11,7 @@
 	import PageTitle from '$lib/components/common/PageTitle.svelte';
 </script>
 
-<!-- LICENSE covers this Open WebUI browser-title identifier.
-	Do not alter, remove, obscure, or replace it except as LICENSE permits:
-	https://docs.openwebui.com/license. -->
+
 <PageTitle title={$i18n.t('Playground') + ' / ' + $WEBUI_NAME} />
 
 <div

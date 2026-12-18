@@ -8,7 +8,7 @@
 	import { page } from '$app/stores';
 	import { fade } from 'svelte/transition';
 
-	import { getBackendConfig, getModels, getVersionUpdates } from '$lib/apis';
+	import { getBackendConfig, getModels } from '$lib/apis';
 	import { getTools } from '$lib/apis/tools';
 	import { getSkills } from '$lib/apis/skills';
 	import { getFunctions } from '$lib/apis/functions';
@@ -18,8 +18,7 @@
 	import { getMachines } from '$lib/apis/machines';
 	import { setAppFontFamily, setTextScale } from '$lib/utils/text-scale';
 
-	import { WEBUI_VERSION, WEBUI_API_BASE_URL, WEBUI_BUILD_CHANNEL } from '$lib/constants';
-	import { compareVersion } from '$lib/utils';
+	import { WEBUI_API_BASE_URL } from '$lib/constants';
 
 	import {
 		config,
@@ -35,7 +34,6 @@
 		tags,
 		banners,
 		showSettings,
-		showChangelog,
 		temporaryChat,
 		machines,
 		selectedMachineId,
@@ -52,10 +50,8 @@
 	import Chat from '$lib/components/chat/Chat.svelte';
 	import { pageTabKey } from '$lib/components/chat/Tabs/tabs';
 	import SettingsModal from '$lib/components/chat/SettingsModal.svelte';
-	import ChangelogModal from '$lib/components/ChangelogModal.svelte';
 	import UserProfileModal from '$lib/components/UserProfileModal.svelte';
 	import AccountPending from '$lib/components/layout/Overlay/AccountPending.svelte';
-	import UpdateInfoToast from '$lib/components/layout/UpdateInfoToast.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import { loadKeybindings, matchKeybinding, Shortcut } from '$lib/shortcuts';
 	import { canUseTemporaryChats } from '$lib/utils/settings-access';
@@ -78,7 +74,6 @@
 	].includes($page.route.id ?? '');
 	$: usePageTabs = !routeHasTabs && !!pageTabKey($page.url);
 
-	let version;
 	let handledSettingsUrl = '';
 
 	const clearChatInputStorage = () => {
@@ -480,28 +475,7 @@
 		};
 		setupKeyboardShortcuts();
 
-		if ($user?.role === 'admin' && ($settings?.showChangelog ?? true)) {
-			showChangelog.set($settings?.version !== $config.version);
-		}
-
-		// Check for version updates
-		if (
-			WEBUI_BUILD_CHANNEL === 'main' &&
-			$user?.role === 'admin' &&
-			$config?.features?.enable_version_update_check
-		) {
-			// Check if the user has dismissed the update toast in the last 24 hours
-			if (localStorage.dismissedUpdateToast) {
-				const dismissedUpdateToast = new Date(Number(localStorage.dismissedUpdateToast));
-				const now = new Date();
-
-				if (now - dismissedUpdateToast > 24 * 60 * 60 * 1000) {
-					checkForVersionUpdates();
-				}
-			} else {
-				checkForVersionUpdates();
-			}
-		}
+		// Changelog modal and upstream update notifications are disabled in this deployment.
 		// Persist showTabs: track open/close state separately from saved size
 		// chatControlsSize always retains the last width for openPane()
 		await showTabs.set(!$mobile ? localStorage.showTabs === 'true' : false);
@@ -539,32 +513,10 @@
 	$: if (ready && ($user === undefined || $user === null)) {
 		void gotoAuth();
 	}
-
-	const checkForVersionUpdates = async () => {
-		version = await getVersionUpdates(getAccessToken()).catch((error) => {
-			return {
-				current: WEBUI_VERSION,
-				latest: null
-			};
-		});
-	};
 </script>
 
 <SettingsModal bind:show={$showSettings} onTabChange={syncSettingsUrl} />
-<ChangelogModal bind:show={$showChangelog} />
 <UserProfileModal bind:userId={profileUserId} />
-
-{#if WEBUI_BUILD_CHANNEL === 'main' && version && compareVersion(version.latest, version.current) && ($settings?.showUpdateToast ?? true)}
-	<div class=" absolute bottom-8 end-8 z-50" in:fade={{ duration: 100 }}>
-		<UpdateInfoToast
-			{version}
-			on:close={() => {
-				localStorage.setItem('dismissedUpdateToast', Date.now().toString());
-				version = null;
-			}}
-		/>
-	</div>
-{/if}
 
 {#if $user}
 	<div class="app relative">

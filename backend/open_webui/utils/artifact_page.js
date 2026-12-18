@@ -12,7 +12,7 @@
 
 	const connected =
 		parent === window
-			? Promise.reject(new Error('Open this artifact from Open WebUI to use its data.'))
+			? Promise.reject(new Error('Open this artifact from Big Data Univ. to use its data.'))
 			: new Promise((resolve) => (resolveConnected = resolve));
 	connected.catch(() => {});
 

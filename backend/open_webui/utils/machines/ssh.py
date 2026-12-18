@@ -1,6 +1,6 @@
 """SSH machines: keys, host-key pinning, running scripts and opening tunnels over SSH.
 
-An admin authorizes a key Open WebUI generated. managed.py installs Open Terminal under
+An admin authorizes a key Big Data Univ. generated. managed.py installs Open Terminal under
 ~/.open-webui/<id> on the host through SSHHost, and reaches its Unix socket through
 open_tunnel (sshd's streamlocal forwarding, or `open-terminal bridge` over exec).
 """
@@ -111,8 +111,8 @@ async def connect(ssh: dict, *, key: asyncssh.SSHKey | None = None, password: st
         known_hosts=_known_hosts(ssh),
         client_keys=[key] if key else None,
         password=password,
-        agent_path=None,  # never use an ssh-agent on the Open WebUI host
-        config=None,  # never read ~/.ssh/config on the Open WebUI host
+        agent_path=None,  # never use an ssh-agent on the Big Data Univ. host
+        config=None,  # never read ~/.ssh/config on the Big Data Univ. host
         preferred_auth='publickey' if key else 'keyboard-interactive,password',
         keepalive_interval=15,
         keepalive_count_max=3,

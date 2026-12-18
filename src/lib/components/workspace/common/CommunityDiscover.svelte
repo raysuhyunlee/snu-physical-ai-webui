@@ -12,10 +12,8 @@
 
 <div class="mt-6 px-2 pb-8">
 	<div class="mb-0.5 text-[0.6875rem] font-normal text-base-400 dark:text-base-600">
-		<!-- LICENSE covers this Open WebUI Community wordmark.
-		Do not alter, remove, obscure, or replace it except as LICENSE permits:
-		https://docs.openwebui.com/license. -->
-		{$i18n.t('Made by Open WebUI Community')}
+		
+		{$i18n.t('Made by Big Data Univ. Community')}
 	</div>
 
 	<a

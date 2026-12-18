@@ -118,7 +118,7 @@
 		if (closing) return;
 		bridge = new AppBridge(
 			null,
-			{ name: 'Open WebUI', version: WEBUI_VERSION },
+			{ name: 'Big Data Univ.', version: WEBUI_VERSION },
 			{
 				openLinks: {},
 				downloadFile: {},

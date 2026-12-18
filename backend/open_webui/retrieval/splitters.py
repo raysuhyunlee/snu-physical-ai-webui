@@ -1,4 +1,4 @@
-"""Text splitters matching the langchain-text-splitters behaviour Open WebUI used before dropping LangChain."""
+"""Text splitters matching the langchain-text-splitters behaviour Big Data Univ. used before dropping LangChain."""
 
 import copy
 from collections import deque

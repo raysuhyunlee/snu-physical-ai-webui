@@ -1,4 +1,4 @@
-"""Open WebUI's tools as MCP servers, over Streamable HTTP.
+"""Big Data Univ.'s tools as MCP servers, over Streamable HTTP.
 
 `/api/v1/mcp` is one server with every tool a chat would get: the built-in tools the user and model allow,
 plus workspace tools, OpenAPI tool servers and MCP connectors, named as chats name them. With `?turn=`, it
@@ -62,7 +62,7 @@ def tool_name(server_id, name):
 
 def unavailable(server_id, result):
     if isinstance(result, HTTPException) and result.status_code == 401:
-        return f'Sign in to {server_id} in Open WebUI first, then try again.'
+        return f'Sign in to {server_id} in Big Data Univ. first, then try again.'
     if result is None:
         return f'{server_id} is not an MCP connector you can use.'
     return f'{server_id} is unavailable: {result}'

@@ -18,7 +18,6 @@
 	import { getGroups } from '$lib/apis/groups';
 
 	import Pagination from '$lib/components/common/Pagination.svelte';
-	import SponsorNotice from './SponsorNotice.svelte';
 	import EditPencil from '$lib/components/icons/EditPencil.svelte';
 	import Trash from '$lib/components/icons/Trash.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
@@ -527,9 +526,6 @@
 										src={`${WEBUI_API_BASE_URL}/users/${user.id}/profile/image`}
 										alt="user"
 										on:error={(e) => {
-											// LICENSE covers this Open WebUI fallback logo.
-											// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-											// https://docs.openwebui.com/license.
 											if (!e.currentTarget.src.endsWith('/favicon.png'))
 												e.currentTarget.src = '/favicon.png';
 										}}
@@ -664,4 +660,3 @@
 	{/if}
 {/if}
 
-<SponsorNotice />

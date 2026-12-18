@@ -580,9 +580,7 @@
 	const valueClass = 'text-xs text-base-700 dark:text-base-300';
 </script>
 
-<!-- LICENSE covers this Open WebUI browser-title identifier.
-	Do not alter, remove, obscure, or replace it except as LICENSE permits:
-	https://docs.openwebui.com/license. -->
+
 <PageTitle title={(automation.name || $i18n.t('Automation')) + ' / ' + $WEBUI_NAME} />
 
 <DeleteConfirmDialog

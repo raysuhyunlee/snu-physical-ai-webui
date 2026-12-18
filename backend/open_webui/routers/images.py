@@ -870,7 +870,7 @@ async def image_generations(
 
 
 async def load_url_image(data: str, user) -> str:
-    """An image as a data URL, from a data URL, a web URL (SSRF-checked) or an Open WebUI file."""
+    """An image as a data URL, from a data URL, a web URL (SSRF-checked) or an Big Data Univ. file."""
     if data.startswith('data:'):
         return data
 
@@ -948,7 +948,7 @@ async def load_url_image(data: str, user) -> str:
 
 
 async def get_image_file_data(data: str) -> dict:
-    """The metadata an Open WebUI image file was uploaded with (meta.data): its mask or original."""
+    """The metadata an Big Data Univ. image file was uploaded with (meta.data): its mask or original."""
     if data.startswith('http://') or data.startswith('https://'):
         data = urlparse(data).path
         if not data.startswith('/api/v1/files/') or '/content' not in data:
