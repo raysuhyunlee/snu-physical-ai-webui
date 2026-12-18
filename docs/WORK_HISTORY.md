@@ -1,0 +1,135 @@
+# 작업 이력 (2026-12-18)
+
+이 문서는 2026-12-18에 진행한 작업의 결정 사항, 변경 내용, 검증 결과, 남은 작업을 정리한 것입니다.
+
+## 1. 개요
+
+- 현재 버전: `0.14.2`
+- 작업 브랜치: `integrate/0.14`
+- 작업 범위
+  - 앱 표시 이름 등 브랜딩 정리 및 불필요한 UI/문서 정리
+  - Ollama 연동 비활성화(소프트 제거)
+  - Docker 빌드/실행 스크립트 정비
+  - 사용자별 터미널 컨테이너 자동 프로비저닝 기능 추가
+
+## 2. 결정 사항
+
+| 항목 | 결정 |
+|------|------|
+| 앱 이름 | `Big Data Univ.` (`WEBUI_NAME` 환경변수로 변경 가능) |
+| Ollama | 소프트 제거: 기본 비활성(`ENABLE_OLLAMA_API=false`) + 관리자 UI/스크립트 제거, 내부 코드는 유지 |
+| 음악 생성 | 미포함 |
+| 사용자 터미널 대상 | 모든 **활성** 사용자(관리자 포함). `pending`은 승인 시 생성 |
+| 터미널 할당 방식 | 머신(Machines) 연결에 자동 등록 + 해당 사용자에게만 `read` 권한 부여 |
+| 컨테이너 이름 | `{사용자명}-terminal` (사용자명 없으면 이메일 앞부분 → 표시 이름 → `user-<id 앞 8자>`), 소문자/허용 문자로 정규화, 중복 시 `-<id 앞 6자>` |
+| 터미널 이미지 | 로컬에 있는 이미지만 사용 (자동 pull 안 함), `USER_TERMINAL_IMAGE`로 변경 가능 |
+| 외부 포트 | 서비스 호스트 포트 **+1부터**, 사용 중이거나 예약된 포트는 건너뛰어 자동 할당. `USER_TERMINAL_PORT_BASE`로 고정 가능 |
+| 작업 폴더 | 사용자별 볼륨 `{컨테이너명}-workspace` → `/workspace`, 사용자 삭제 시 함께 삭제 |
+| 삭제 시점 | 사용자 **삭제** 시에만 제거 (아카이브/보관 시 유지) |
+| 실패 정책 | best-effort: 실패해도 사용자 생성/삭제는 정상 처리하고 로그만 기록. 서버 시작 시 백필/고아 정리 |
+
+## 3. 커밋 목록 (`integrate/0.14`)
+
+| 커밋 | 내용 |
+|------|------|
+| `96cee39ea` | `chore: ignore .cline workspace` — 로컬 작업 노트 폴더를 git에서 제외 |
+| `767bc3c68` | `feat(ollama): disable Ollama by default and hide Ollama UI/scripts (soft removal)` |
+| `d3d7b2c79` | `feat(branding): rename app to Big Data Univ., drop splash/changelog/update-toast` |
+| `80a80b82f` | `chore(run): add run.sh for big-data-univ image/container` |
+| `363c156f0` | `chore(docker): exclude .cline from build context` |
+| `ad027c5e0` | `fix(build): drop deleted third-party-notices import and fix duplicated brace in Connections` |
+| `c16effff2` | `feat(terminals): auto-provision per-user terminal containers and machine connections` |
+
+## 4. 주요 변경 내용
+
+### 4.1 브랜딩 / UI 정리
+- 표시 이름, 시작 배너, 브라우저 타이틀, 알림 제목, 오류 문구, 매니페스트를 `Big Data Univ.`로 통일
+- `WEBUI_NAME` 환경변수로 표시 이름을 덮어쓸 수 있음 (기본값 `Big Data Univ.`)
+- 첫 화면 슬라이드(온보딩), 체인지로그 모달, 업데이트 알림 제거
+- 설정 → About의 외부 링크/제작자/저작권 표기 정리, 스폰서 안내 컴포넌트 제거
+- 사용하지 않는 다국어 README, 보안 정책 문서 삭제
+
+### 4.2 Ollama 연동 비활성화
+- `ENABLE_OLLAMA_API` 기본값 `false` → 모델 목록 조회에서 Ollama 자동 제외
+- 관리자 Connections 화면에서 Ollama 연결 목록/추가 버튼/토글/관리 모달 제거
+- 도커 보조 스크립트와 Ollama용 Compose 오버레이 삭제, `docker-compose.yaml`을 단일 서비스로 재작성
+- 라우터/임베딩/웹검색 등 내부 코드는 유지 (환경변수로 재활성화 가능)
+
+### 4.3 Docker / 실행 스크립트
+- `run.sh`: 이미지·컨테이너 이름 `big-data-univ`, `3000:8080`, `host.docker.internal` 등록, 데이터 볼륨, `/var/run/docker.sock` 마운트
+- `docker-compose.yaml`: 동일 구성의 단일 서비스 + 도커 소켓 마운트
+- `.dockerignore`: `.cline` 제외
+
+### 4.4 사용자 터미널 자동 프로비저닝
+- 신규 모듈 `backend/open_webui/utils/user_terminals.py`
+  - Docker Engine API를 `httpx` + unix socket으로 직접 호출 (추가 패키지 없음)
+  - 포트 자동 할당(호스트 포트 + 1부터, 사용 중 포트 건너뜀, 시작 실패 시 다음 포트 재시도)
+  - 컨테이너 생성/시작 후 준비 대기, 머신 연결(`machines.connections`) 등록, 제거, 시작 시 reconcile
+  - 컨테이너 라벨: `com.bigdatauniv.terminal.managed`, `.owner`, `.username`
+- 설정 (`backend/open_webui/config.py`, 환경변수로 초기값 지정 가능)
+  - `user_terminals.enable` (`ENABLE_USER_TERMINALS`, 기본 `true`)
+  - `user_terminals.image` (`USER_TERMINAL_IMAGE`)
+  - `user_terminals.port_base` (`USER_TERMINAL_PORT_BASE`, 기본 `0` = 자동)
+  - `user_terminals.name_suffix` (`USER_TERMINAL_NAME_SUFFIX`, 기본 `-terminal`)
+- 훅 지점 (모두 best-effort)
+  - 사용자 생성 시(`pending`이 아닌 경우) → 생성
+  - 관리자 역할 변경(승인) → 생성
+  - SCIM 활성화 → 생성
+  - 아카이브 복원 → 생성/복구
+  - 사용자 삭제 → 컨테이너·볼륨·연결 제거
+- `backend/open_webui/main.py`: 시작 시 `reconcile_user_terminals` 백그라운드 실행, 종료 시 취소
+
+## 5. 빌드 / 실행 중 발생한 문제와 수정
+
+| 문제 | 원인 | 수정 |
+|------|------|------|
+| `npm run build` 실패: `Could not resolve "./scripts/third-party-notices.js"` | 정리 과정에서 삭제한 빌드 보조 스크립트를 `vite.config.ts`가 import | import와 해당 플러그인 제거, `APP_LICENSES`를 빈 배열로 대체 |
+| Svelte 파싱 오류 `Unexpected token` (`Connections.svelte`) | 이전 편집으로 닫는 중괄호(`};`) 중복 | 중복 줄 제거 |
+| 외부 포트 8081 바인딩 실패 (권한 거부) | Windows 제외 포트 범위(8081–8180)에 포함 | 테스트 인스턴스는 58081 사용, `run.sh` 기본값(3000)은 유지 |
+| 컨테이너 내부에서 Docker API 접근 불가 | 도커 소켓 미마운트 | `/var/run/docker.sock` 마운트로 컨테이너 재생성 |
+
+## 6. 검증 결과 (테스트 인스턴스)
+
+- 이미지 빌드 성공, 컨테이너 `big-data-univ` healthy, `/health` → `{"status":true}`
+- `/api/config` → 앱 이름 `Big Data Univ.`, 버전 `0.14.2`
+- 시작 시 백필: 기존 활성 사용자용 `{이메일 앞부분}-terminal` 자동 생성, 포트 `58082`
+- `pending` 사용자: 컨테이너/연결 미생성 확인
+- 승인 후: `{이름}-terminal` 생성, 포트 자동 증가(58082 사용 중 → 58083), 머신 연결 및 사용자별 권한 등록, 터미널 `/api/config` 200 응답
+- 사용자 삭제: 컨테이너·`-workspace` 볼륨·머신 연결 제거 확인
+- 기존에 수동으로 만든 컨테이너 무영향
+
+## 7. 남은 작업
+
+- [ ] **강의(Course) 기능 이식**
+  - 강의 = 지식(Knowledge) 컬렉션 1:1 매핑, 관리자만 강의/자료 편집, 인증 사용자 조회 가능
+  - 채팅 요청에 `course_id`를 실어 해당 강의 지식 컬렉션을 RAG 컨텍스트로 주입
+  - 강의별 모델 고정(`course.model_id`): 서버에서 모델을 강제하고 요청에 `course_id` 포함
+  - 관리자 강의 관리 페이지(`/admin/courses`) + 상단 강의 선택기
+  - DB 마이그레이션(강의 테이블, `model_id`) — 신규 설치/기존 DB 모두 호환되도록 작성
+- [ ] **학생/관리자 선택 범위 구분**
+  - 비관리자에게 모델 선택기, 폴더별 모델 선택, 다중 모델 비교, Playground, Workspace 노출 차단
+  - 관리자/강의자는 기존 모델 편집 화면(시스템 프롬프트·지식·예시 프롬프트) 그대로 사용
+- [ ] **첫 화면/예시 프롬프트 정리**
+  - 시작 화면의 모델명 영역을 선택된 강의명으로 교체(없으면 인사말)
+  - 기본 예시 프롬프트 비움 유지 → 추후 강의별 예시 프롬프트로 대체
+- [ ] **정적 이미지 자산 교체**: 로고/파비콘/스플래시/PWA 아이콘 등 새 브랜드 자산으로 교체
+- [ ] 최종 검증(타입 체크, 도커 빌드, 스모크 테스트) 후 `main` 반영
+
+## 8. 운영 참고
+
+```sh
+# 이미지 재빌드 + 컨테이너 재생성 (데이터 볼륨 유지)
+docker build -t big-data-univ:v0.14.2 .
+docker rm -f big-data-univ
+docker run -d --name big-data-univ \
+  -p 3000:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  -v big-data-univ:/app/backend/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  --restart unless-stopped \
+  big-data-univ:v0.14.2
+```
+
+- 사용자 터미널 기능 비활성화: `-e ENABLE_USER_TERMINALS=false`
+- 터미널 포트 기준 고정: `-e USER_TERMINAL_PORT_BASE=58081`
+- 자세한 설치/설정 방법은 [`README.md`](../README.md) 참고
