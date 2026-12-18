@@ -1,134 +1,94 @@
-<h2>Open WebUI</h2>
+# Big Data Univ. WebUI
 
-<p>Open WebUI is <a href="https://docs.openwebui.com/"><strong>a home for AI</strong></a>: an extensible, easy-to-use, self-hosted platform built to run entirely offline. Connect local models through Ollama, use OpenAI-compatible APIs for local and cloud models, or add agents through <a href="https://docs.openwebui.com/features/open-terminal/agents">Agent Client Protocol (ACP)</a>.</p>
+강의·연구 환경을 위해 커스터마이즈한 AI 웹 인터페이스입니다.
 
-[English](README.md) |
-[简体中文](README.zh.md) |
-[繁體中文](README.zht.md) |
-[한국어](README.ko.md) |
-[Deutsch](README.de.md) |
-[Español](README.es.md) |
-[Français](README.fr.md) |
-[Italiano](README.it.md) |
-[Dansk](README.da.md) |
-[日本語](README.ja.md) |
-[Polski](README.pl.md) |
-[Русский](README.ru.md) |
-[Bosanski](README.bs.md) |
-[العربية](README.ar.md) |
-[Norsk](README.no.md) |
-[Português (Brasil)](README.br.md) |
-[ไทย](README.th.md) |
-[Türkçe](README.tr.md) |
-[Українська](README.uk.md) |
-[বাংলা](README.bn.md) |
-[Ελληνικά](README.gr.md) |
-[Tiếng Việt](README.vi.md)
+## 설치
 
-[![Open WebUI Demo](https://cdn.openwebui.com/open-webui-demo.gif)](https://docs.openwebui.com/)
+도커 이미지를 빌드하고 새 컨테이너로 실행합니다.
 
-![GitHub stars](https://img.shields.io/github/stars/open-webui/open-webui?style=social)
-![GitHub forks](https://img.shields.io/github/forks/open-webui/open-webui?style=social)
-![GitHub watchers](https://img.shields.io/github/watchers/open-webui/open-webui?style=social)
-![GitHub repo size](https://img.shields.io/github/repo-size/open-webui/open-webui)
-![GitHub language count](https://img.shields.io/github/languages/count/open-webui/open-webui)
-![GitHub top language](https://img.shields.io/github/languages/top/open-webui/open-webui)
-![GitHub last commit](https://img.shields.io/github/last-commit/open-webui/open-webui?color=red)
-[![Discord](https://img.shields.io/badge/Discord-Open_WebUI-blue?logo=discord&logoColor=white)](https://discord.gg/5rJgQTnV4s)
-[![](https://img.shields.io/static/v1?label=Sponsor&message=Support&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/open-webui)
-
-[Explore Open WebUI →](https://docs.openwebui.com/)
-
-### Installation
-
-#### Python
-
-```bash
-# With uv installed (macOS/Linux)
-DATA_DIR=~/.open-webui uvx --python 3.12 open-webui@latest serve
-
-# Or install and run with pip (Python 3.12)
-pip install open-webui
-open-webui serve
+```sh
+sh run.sh
 ```
 
-Then open [http://localhost:8080](http://localhost:8080).
+- 이미지 / 컨테이너 이름: `big-data-univ`
+- 접속 주소: <http://localhost:3000>
+- 데이터 볼륨: `big-data-univ` → `/app/backend/data`
+- 도커 소켓 `-v /var/run/docker.sock:/var/run/docker.sock` 마운트 포함
+  (사용자별 터미널 컨테이너 자동 생성에 사용)
+- `run.sh`의 `host_port` 값을 바꾸면 외부 포트를 변경할 수 있습니다.
+- 최초 접속 시 화면 안내에 따라 **관리자 계정을 생성**합니다.
 
-#### Docker
+---
 
-```bash
-docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main
-```
+## 환경 설정 (설치 후 1회)
 
-Then open [http://localhost:3000](http://localhost:3000).
+관리자 계정으로 로그인 → **Admin Panel → Settings**
 
-| Image tag | Includes                                                                                 |
-| --------- | ---------------------------------------------------------------------------------------- |
-| `:main`   | Standard image with local AI dependencies                                                |
-| `:slim`   | Lightweight image using external services for embeddings, document extraction, and voice |
-| `:cuda`   | Open WebUI with CUDA acceleration                                                        |
-| `:ollama` | Open WebUI bundled with Ollama                                                           |
-| `:dev`    | Latest development build                                                                 |
+| 기능 | 키 발급처 |
+|------|-----------|
+| Gemini (채팅 / 이미지 생성) | [Google AI Studio](https://aistudio.google.com/apikey) |
 
-Add these options to `docker run` before the image name as needed:
+### 1. 채팅 모델 설정 — Gemini `gemini-2.5-flash`
 
-| Option                                               | Purpose                                                                                  |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `-e OLLAMA_BASE_URL=http://your-ollama-server:11434` | Connect to Ollama on another server                                                      |
-| `-e OPENAI_API_KEY=your_secret_key`                  | Set your OpenAI API key                                                                  |
-| `-e HF_HUB_OFFLINE=1`                                | Disable Hugging Face model downloads for offline use                                     |
-| `--gpus all`                                         | Enable Nvidia GPU access for `:cuda` or `:ollama`; requires the Nvidia Container Toolkit |
+Gemini 채팅 모델은 **OpenAI 호환(OpenAI-compatible) 연결**로 추가합니다.
 
-See the [Docker installation guide](https://docs.openwebui.com/getting-started/quick-start/) for setup instructions and configuration options.
+**Admin Panel → Settings → Connections → OpenAI API** 연결 추가:
 
-#### Desktop App
+- **API Base URL**: `https://generativelanguage.googleapis.com/v1beta/openai/`
+- **API Key**: Google AI Studio 키
+- 저장 후 모델 목록에서 사용할 모델(예: `gemini-2.5-flash`)을 선택
 
-[Download the native desktop app](https://github.com/open-webui/desktop) for macOS, Windows, and Linux.
+### 2. 이미지 생성 설정 — Gemini `gemini-3-pro-image-preview`
 
-[Read the docs →](https://docs.openwebui.com/getting-started/)
+**Admin Panel → Settings → Images**
 
-### Ecosystem
+| 항목 | 값 |
+|------|-----|
+| Image Generation | **활성화(Enable)** |
+| Image Generation Engine | `gemini` |
+| Gemini API Base URL | `https://generativelanguage.googleapis.com/v1beta` |
+| Gemini API Key | Google AI Studio 키 |
+| Endpoint Method | `generateContent` |
+| Model | `gemini-3-pro-image-preview` |
 
-- [Open Terminal](https://github.com/open-webui/open-terminal) / [Terminals (Enterprise)](https://github.com/open-webui/terminals): The action layer that turns Open WebUI into a full agent harness, with enterprise orchestration for per-user workspaces.
-- [Knowledge Base Sync (oikb)](https://github.com/open-webui/oikb): Mirror folders, repos, buckets, and wikis into Open WebUI Knowledge Bases with incremental sync.
-- [Open WebUI Computer](https://github.com/open-webui/computer): Your computer in any browser: files, editor, terminal, git, and optional AI agents, running on your real machine.
+> **주의**: `gemini-*-image-*` 모델은 `generateContent` 방식을 사용합니다.
+> 구형 `imagen-*` 계열은 `predict` 방식이므로 모델과 Endpoint Method를 반드시 맞춰야 합니다.
 
-See the [ecosystem documentation](https://docs.openwebui.com/ecosystem/) for details.
+---
 
-### Troubleshooting and Updates
+## 사용자 터미널 (자동 프로비저닝)
 
-See the [troubleshooting guide](https://docs.openwebui.com/troubleshooting/) for connection issues and the [updating guide](https://docs.openwebui.com/getting-started/updating) to update your installation.
+활성 사용자마다 **터미널 컨테이너**를 자동으로 생성해 해당 사용자 전용으로 연결합니다.
 
-### Documentation
+| 항목 | 동작 |
+|------|------|
+| 생성 시점 | 사용자가 **승인되어 활성화**될 때 (처음부터 활성 역할이면 즉시 생성) |
+| 컨테이너 이름 | `{사용자명}-terminal` (사용자명이 없으면 이메일 앞부분 사용) |
+| 외부 포트 | 이 서비스의 호스트 포트 **+1부터**, 이미 사용 중인 포트는 건너뛰어 자동 할당 |
+| 작업 폴더 | 사용자별 볼륨 `{컨테이너명}-workspace` → `/workspace` |
+| 사용자 삭제 | 컨테이너·볼륨·연결 자동 제거 (아카이브 시에는 유지) |
+| 표시 범위 | 관리자 화면의 머신(Machines) 목록에 **해당 사용자에게만** 표시 |
 
-See the [docs](https://docs.openwebui.com/) for configuration and usage, and the [roadmap](https://docs.openwebui.com/roadmap/) for planned work.
+관련 환경 변수:
 
-For Docker Compose, Kubernetes, and other setups, see the [installation docs](https://docs.openwebui.com/getting-started/).
+| 변수 | 기본값 | 설명 |
+|------|--------|------|
+| `ENABLE_USER_TERMINALS` | `true` | 기능 활성화 여부 |
+| `USER_TERMINAL_IMAGE` | 터미널 컨테이너 이미지 | 사용할 이미지 (로컬에 있는 이미지만 사용) |
+| `USER_TERMINAL_PORT_BASE` | `0` | `0`이면 서비스 호스트 포트를 자동 감지, 양수면 해당 포트 + 1부터 할당 |
+| `USER_TERMINAL_NAME_SUFFIX` | `-terminal` | 컨테이너 이름 접미사 |
 
-### Support
+---
 
-[Open an issue](https://github.com/open-webui/open-webui/issues) or [start a discussion](https://github.com/open-webui/open-webui/discussions).
+## 기본 동작 / 제외된 기능
 
-Find us on [Reddit](https://www.reddit.com/r/OpenWebUI/), [X](https://x.com/OpenWebUI), and [Discord](https://discord.gg/5rJgQTnV4s).
+- **Ollama 연동**: 기본 비활성화(`ENABLE_OLLAMA_API=false`), 관리자 연결/모델 화면에서 숨김
+- **첫 화면 슬라이드(온보딩)**, **체인지로그 모달**, **업데이트 알림** 제거
+- **앱 표시 이름**: `Big Data Univ.` (`WEBUI_NAME` 환경변수로 변경 가능)
 
-### Security
+---
 
-Report vulnerabilities privately through [GitHub security advisories](https://github.com/open-webui/open-webui/security). Security reports are accepted only through GitHub.
+## 참고
 
-### Star History
-
-<a href="https://star-history.com/#open-webui/open-webui&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date" />
-  </picture>
-</a>
-
-#### License
-
-Includes code under the Open WebUI License, which requires preserving the Open WebUI branding, and prior contributions under their original licenses. See [LICENSE](./LICENSE) and [LICENSE_HISTORY](./LICENSE_HISTORY) for terms and history.
-
-[Enterprise](https://docs.openwebui.com/enterprise) · [Careers](https://careers.openwebui.com/) · [Sponsor](https://github.com/sponsors/open-webui)
-
-Created by [Timothy Jaeryang Baek](https://github.com/tjbck).
+- 모든 설정값은 DB에 저장되어 재시작 후에도 유지됩니다.
+- 작업 이력과 남은 작업은 [`docs/WORK_HISTORY.md`](docs/WORK_HISTORY.md)를 참고하세요.
