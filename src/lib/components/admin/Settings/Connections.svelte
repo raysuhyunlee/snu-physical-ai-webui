@@ -54,7 +54,7 @@
 	import ExperimentalBadge from '$lib/components/common/ExperimentalBadge.svelte';
 	import CommandLine from '$lib/components/icons/CommandLine.svelte';
 	import Cog6 from '$lib/components/icons/Cog6.svelte';
-	import ManageOllamaModal from './Connections/ManageOllamaModal.svelte';
+	// Ollama management modal is not used in this deployment (Ollama disabled).
 	import { catalogLogoImage } from '$lib/utils';
 
 	const i18n: any = getContext('i18n');
@@ -77,7 +77,6 @@
 
 	let pipelineUrls: Record<string, boolean> = {};
 	let showAddOpenAIConnectionModal = false;
-	let showAddOllamaConnectionModal = false;
 	// The add menu offers Open Responses-Compatible as its own choice, preselecting the Responses API.
 	let addResponsesConnection = false;
 	let showProviderCatalogModal = false;
@@ -101,18 +100,13 @@
 	let typeFilter = '';
 	let statusFilter = '';
 	let sortOrder = '';
+	// Ollama is disabled in this deployment (soft removal): only OpenAI-compatible connections are listed.
 	$: connectionEntries = [
 		...OPENAI_API_BASE_URLS.map((url, idx) => ({
 			type: 'openai',
 			idx,
 			url,
 			enabled: ENABLE_OPENAI_API && (OPENAI_API_CONFIGS?.[idx]?.enable ?? true)
-		})),
-		...OLLAMA_BASE_URLS.map((url, idx) => ({
-			type: 'ollama',
-			idx,
-			url,
-			enabled: ENABLE_OLLAMA_API && (OLLAMA_API_CONFIGS?.[idx]?.enable ?? true)
 		}))
 	];
 	$: runtimeUrls = new Set(runtimes.map((runtime) => runtime.url));
@@ -194,16 +188,6 @@
 		await updateOpenAIHandler();
 	};
 
-	const addOllamaConnectionHandler = async (connection: any) => {
-		OLLAMA_BASE_URLS = [...OLLAMA_BASE_URLS, connection.url];
-		OLLAMA_API_CONFIGS[OLLAMA_BASE_URLS.length - 1] = {
-			...connection.config,
-			key: connection.key
-		};
-
-		await updateOllamaHandler();
-	};
-
 	const loadRuntimes = async () => {
 		runtimes = await getRuntimes(getAccessToken()).catch(() => []);
 	};
@@ -235,19 +219,14 @@
 		return idx === -1 ? null : { type: runtime.connection, idx };
 	};
 
-	let showManageOllama = false;
-	let manageOllamaIdx = 0;
 	const openRuntimeModels = (runtime: Runtime) => {
 		selectedRuntime = runtime;
 		if (runtime.type !== 'ollama') {
 			showRuntimeModels = true;
 			return;
 		}
-		const idx = OLLAMA_BASE_URLS.indexOf(runtime.url);
-		if (idx !== -1) {
-			manageOllamaIdx = idx;
-			showManageOllama = true;
-		}
+		// Ollama is disabled in this deployment (soft removal).
+	};
 	};
 
 	let showRuntimeLogs = false;
@@ -428,7 +407,6 @@
 />
 
 <AddRuntimeModal bind:show={showAddRuntimeModal} />
-<ManageOllamaModal bind:show={showManageOllama} urlIdx={manageOllamaIdx} />
 <RuntimeModelsModal
 	bind:show={showRuntimeModels}
 	runtime={selectedRuntime}
@@ -506,12 +484,6 @@
 	on:confirm={() => selectedRuntime && removeRuntimeHandler(selectedRuntime, true)}
 />
 
-<AddConnectionModal
-	ollama
-	bind:show={showAddOllamaConnectionModal}
-	onSubmit={addOllamaConnectionHandler}
-/>
-
 <form class="flex h-full flex-col justify-between text-sm" on:submit|preventDefault={submitHandler}>
 	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		{#if ENABLE_OPENAI_API !== null && ENABLE_OLLAMA_API !== null}
@@ -560,10 +532,6 @@
 										{
 											value: 'openai',
 											label: $i18n.t('settings.admin.connections.openaiApi.label')
-										},
-										{
-											value: 'ollama',
-											label: $i18n.t('settings.admin.connections.ollamaApi.label')
 										}
 									],
 									onChange: (value) => (typeFilter = value)
@@ -638,14 +606,6 @@
 									>
 										<ChatLines className="size-3.5 shrink-0" />
 										{$i18n.t('settings.admin.connections.openaiApi.label')} ({$i18n.t('Responses')})
-									</button>
-									<button
-										class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:text-base-900 dark:hover:text-base-100"
-										type="button"
-										on:click={() => (showAddOllamaConnectionModal = true)}
-									>
-										<Server className="size-3.5 shrink-0" />
-										{$i18n.t('settings.admin.connections.ollamaApi.label')}
 									</button>
 								</DropdownMenu>
 							</div>
@@ -737,19 +697,6 @@
 									bind:state={ENABLE_OPENAI_API}
 									on:change={async () => {
 										updateOpenAIHandler();
-									}}
-									ariaLabelledbyId={labelId}
-								/>
-							</AdminSettingRow>
-							<AdminSettingRow
-								label={$i18n.t('settings.admin.connections.ollamaApi.label')}
-								description={$i18n.t('settings.admin.connections.ollamaApi.description')}
-								let:labelId
-							>
-								<Switch
-									bind:state={ENABLE_OLLAMA_API}
-									on:change={async () => {
-										updateOllamaHandler();
 									}}
 									ariaLabelledbyId={labelId}
 								/>
