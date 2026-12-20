@@ -61,9 +61,8 @@
 		}
 	}
 
-	$: canCompare =
-		multipleEnabled &&
-		($user?.role === 'admin' || ($user?.permissions?.chat?.multiple_models ?? true));
+	// Comparing models side by side is an admin tool.
+	$: canCompare = multipleEnabled && $user?.role === 'admin';
 
 	$: if (!canCompare && (compareModels || selectedModels.length > 1)) {
 		compareModels = false;

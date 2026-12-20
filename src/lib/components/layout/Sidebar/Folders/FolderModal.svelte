@@ -538,52 +538,54 @@
 								</div>
 							{/if}
 
-							<div
-								class="grid min-h-7 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 sm:grid-cols-[8rem_minmax(0,1fr)]"
-							>
-								<label
-									for="model-selector-folder-default-button"
-									class="shrink-0 text-xs font-normal text-base-600 dark:text-base-400"
+							{#if $user?.role === 'admin'}
+								<div
+									class="grid min-h-7 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 sm:grid-cols-[8rem_minmax(0,1fr)]"
 								>
-									<ModelSettingsLabel
-										label={$i18n.t('Default Model')}
-										description={$i18n.t(
-											'Select the model used by default for new chats in this folder.'
-										)}
-									/>
-								</label>
-								<div class="flex min-w-0 items-center justify-between gap-2">
-									<div class="min-w-0">
-										<ModelSelector
-											id="folder-default"
-											placeholder={$i18n.t('Use default')}
-											disabled={modelsLoading}
-											items={folderModels.map((model) => ({
-												value: model.id,
-												label: model.name,
-												model
-											}))}
-											triggerClassName="text-xs font-normal text-base-900 dark:text-base-100"
-											placement="auto"
-											align="start"
-											selectionOnly
-											value={data.model_ids[0] ?? ''}
-											bind:values={data.model_ids}
+									<label
+										for="model-selector-folder-default-button"
+										class="shrink-0 text-xs font-normal text-base-600 dark:text-base-400"
+									>
+										<ModelSettingsLabel
+											label={$i18n.t('Default Model')}
+											description={$i18n.t(
+												'Select the model used by default for new chats in this folder.'
+											)}
 										/>
+									</label>
+									<div class="flex min-w-0 items-center justify-between gap-2">
+										<div class="min-w-0">
+											<ModelSelector
+												id="folder-default"
+												placeholder={$i18n.t('Use default')}
+												disabled={modelsLoading}
+												items={folderModels.map((model) => ({
+													value: model.id,
+													label: model.name,
+													model
+												}))}
+												triggerClassName="text-xs font-normal text-base-900 dark:text-base-100"
+												placement="auto"
+												align="start"
+												selectionOnly
+												value={data.model_ids[0] ?? ''}
+												bind:values={data.model_ids}
+											/>
+										</div>
+										{#if modelsLoading}<Spinner className="size-3" />{/if}
+										{#if data.model_ids.length}
+											<button
+												type="button"
+												aria-label={$i18n.t('Reset')}
+												class="shrink-0 py-1 text-base-500 hover:text-base-700 dark:hover:text-base-200 px-0"
+												on:click={() => (data.model_ids = [])}
+											>
+												<XMark className="size-3" />
+											</button>
+										{/if}
 									</div>
-									{#if modelsLoading}<Spinner className="size-3" />{/if}
-									{#if data.model_ids.length}
-										<button
-											type="button"
-											aria-label={$i18n.t('Reset')}
-											class="shrink-0 py-1 text-base-500 hover:text-base-700 dark:hover:text-base-200 px-0"
-											on:click={() => (data.model_ids = [])}
-										>
-											<XMark className="size-3" />
-										</button>
-									{/if}
 								</div>
-							</div>
+							{/if}
 
 							<Knowledge bind:selectedItems={data.files}>
 								<ModelSettingsLabel
