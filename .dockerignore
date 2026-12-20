@@ -22,3 +22,6 @@ backend/data/*
 .venv
 .git
 .cline
+
+# bundled deployment seed data (must override **/*.db above)
+!deploy/seed-data/**

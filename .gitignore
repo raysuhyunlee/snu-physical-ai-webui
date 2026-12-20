@@ -319,3 +319,6 @@ cypress/screenshots
 
 # Local Cline workspace (not tracked)
 .cline/
+
+# Deployment seed data snapshot (contains accounts and API keys; never commit)
+deploy/seed-data/

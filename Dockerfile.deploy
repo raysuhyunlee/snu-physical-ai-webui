@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+# Deployment image with bundled initial data (courses, workspace models,
+# knowledge bases, skills, accounts). The snapshot in deploy/seed-data is
+# copied into /app/backend/data-seed and seeded into an empty data volume on
+# first start by deploy/seed-entrypoint.sh.
+#
+# Build the base image first, then this image:
+#   docker build --build-arg BUILD_HASH=$(git rev-parse --short HEAD) -t big-data-univ:v0.14.2 .
+#   docker build -f Dockerfile.deploy -t big-data-univ:deploy-20261220 .
+ARG BASE_IMAGE=big-data-univ:v0.14.2
+FROM ${BASE_IMAGE}
+
+USER 0:0
+
+COPY deploy/seed-data/ /app/backend/data-seed/
+COPY deploy/seed-entrypoint.sh /usr/local/bin/bigdata-seed-entrypoint
+
+RUN chmod +x /usr/local/bin/bigdata-seed-entrypoint && \
+    chown -R 0:0 /app/backend/data-seed
+
+ENV SEED_DATA_ON_START=auto
+
+ENTRYPOINT ["/usr/local/bin/bigdata-seed-entrypoint"]
+CMD ["bash", "start.sh"]
