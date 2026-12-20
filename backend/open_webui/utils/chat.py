@@ -256,6 +256,16 @@ async def generate_chat_completion(
     bypass_system_prompt: bool = False,
 ):
     # Read before dispatch; pipes take the metadata and may swap in their base model.
+    # A course pins its model server-side when the client sent a course_id.
+    try:
+        from open_webui.models.courses import resolve_course_model_id
+
+        pinned_model_id = await resolve_course_model_id(form_data, getattr(request.app.state, 'MODELS', None))
+        if pinned_model_id:
+            form_data['model'] = pinned_model_id
+    except Exception as e:
+        log.debug(f'course model pin failed: {e}')
+
     model_id = form_data.get('model')
     task = (form_data.get('metadata') or {}).get('task')
 

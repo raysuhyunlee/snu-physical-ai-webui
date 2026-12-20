@@ -13,6 +13,7 @@
 	import { getSkills } from '$lib/apis/skills';
 	import { getFunctions } from '$lib/apis/functions';
 	import { getFolders } from '$lib/apis/folders';
+	import { getCourses } from '$lib/apis/courses';
 	import { getSessionUser } from '$lib/apis/auths';
 	import { getBanners } from '$lib/apis/configs';
 	import { getMachines } from '$lib/apis/machines';
@@ -26,6 +27,8 @@
 		settings,
 		models,
 		knowledge,
+		courses,
+		selectedCourse,
 		tools,
 		skills,
 		socket,
@@ -133,6 +136,25 @@
 		tools.set(toolsData);
 	};
 
+	const setCourses = async () => {
+		const res = await getCourses(getAccessToken()).catch(() => null);
+		const items = (res?.items ?? []).sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
+		courses.set(items);
+
+		// Always keep exactly one course selected when any exist: restore the
+		// saved selection if still valid, otherwise default to the first course.
+		const savedId = localStorage.getItem('selectedCourseId');
+		let current = savedId ? items.find((c) => c.id === savedId) : null;
+		if (!current && items.length > 0) current = items[0];
+
+		selectedCourse.set(current ?? null);
+		if (current?.id) {
+			localStorage.setItem('selectedCourseId', current.id);
+		} else {
+			localStorage.removeItem('selectedCourseId');
+		}
+	};
+
 	const refreshAccess = async () => {
 		if (!hasSession()) return;
 		try {
@@ -162,6 +184,7 @@
 				getBackendConfig().then((value) => config.set(value)),
 				setModels(),
 				setTools(),
+				setCourses(),
 				refreshMachines(),
 				getSkills(getAccessToken()).then((value) => skills.set(value)),
 				getFolders(getAccessToken())
@@ -346,6 +369,7 @@
 		void setBanners().catch((e) => console.error('Failed to load banners:', e));
 		const lists = Promise.all([
 			setTools().catch((e) => console.error('Failed to load tools:', e)),
+			setCourses().catch((e) => console.error('Failed to load courses:', e)),
 			refreshMachines().catch((e) => console.error('Failed to load machines:', e)),
 			// The chat needs these to apply a model's defaults; without them here it
 			// fetches them one after the other during set-up.

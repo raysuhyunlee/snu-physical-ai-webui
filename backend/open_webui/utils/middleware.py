@@ -49,6 +49,7 @@ from open_webui.models.access_grants import AccessGrants
 from open_webui.models.chat_messages import ChatMessages
 from open_webui.models.chats import Chats
 from open_webui.models.config import Config
+from open_webui.models.courses import Courses
 from open_webui.models.folders import Folders
 from open_webui.models.models import Models
 from open_webui.models.users import UserModel, Users
@@ -2752,6 +2753,31 @@ async def process_chat_payload(request, form_data, user, metadata, model):
         files = form_data.get('files', [])
         files.extend(knowledge_files)
         form_data['files'] = files
+
+    # Course "Knowledge" handling
+    course_id = form_data.pop('course_id', None)
+    if course_id:
+        course = await Courses.get_course_by_id(course_id)
+        if course and course.knowledge_id:
+            if metadata.get('params', {}).get('function_calling') == 'native':
+                # Native FC: expose the course collection to the attached knowledge tools.
+                metadata['course_knowledge'] = [
+                    {
+                        'type': 'collection',
+                        'id': course.knowledge_id,
+                        'name': course.name,
+                    }
+                ]
+            else:
+                files = form_data.get('files', [])
+                if not any(f.get('collection_name') == course.knowledge_id for f in files):
+                    files.append(
+                        {
+                            'collection_name': course.knowledge_id,
+                            'name': course.name,
+                        }
+                    )
+                form_data['files'] = files
 
     variables = form_data.pop('variables', None)
 

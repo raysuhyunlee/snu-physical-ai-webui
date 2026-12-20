@@ -157,6 +157,7 @@
 		'admin:users': $i18n.t('System'),
 		'admin:groups': $i18n.t('System'),
 		'admin:teams': $i18n.t('System'),
+		'admin:courses': $i18n.t('System'),
 		'admin:analytics': $i18n.t('System'),
 		'admin:db': $i18n.t('System'),
 		'admin:connections': $i18n.t('AI'),
@@ -353,6 +354,12 @@
 			titleKey: 'Teams',
 			title: $i18n.t('Teams'),
 			searchPrefixes: ['settings.team.']
+		},
+		{
+			id: 'admin:courses',
+			titleKey: 'Courses',
+			title: $i18n.t('Courses'),
+			searchPrefixes: []
 		},
 		{
 			id: 'admin:features',
@@ -1349,6 +1356,14 @@
 					<div class="flex h-full flex-col">
 						<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 							<AdminTeams />
+						</div>
+					</div>
+				{/await}
+			{:else if selectedTab === 'admin:courses'}
+				{#await import('$lib/components/admin/Settings/Courses.svelte') then { default: AdminCourses }}
+					<div class="flex h-full flex-col">
+						<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
+							<AdminCourses />
 						</div>
 					</div>
 				{/await}

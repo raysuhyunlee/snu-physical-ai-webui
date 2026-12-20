@@ -180,6 +180,7 @@ from open_webui.routers import (
     groups,
     images,
     knowledge,
+    courses,
     machines,
     mcp,
     memories,
@@ -831,6 +832,7 @@ app.include_router(search.router, prefix='/api/v1/search', tags=['search'])
 app.include_router(models.router, prefix='/api/v1/models', tags=['models'])
 app.include_router(notifications.router, prefix='/api/v1/notifications', tags=['notifications'])
 app.include_router(knowledge.router, prefix='/api/v1/knowledge', tags=['knowledge'])
+app.include_router(courses.router, prefix='/api/v1/courses', tags=['courses'])
 app.include_router(prompts.router, prefix='/api/v1/prompts', tags=['prompts'])
 app.include_router(tools.router, prefix='/api/v1/tools', tags=['tools'])
 app.include_router(mcp.router, prefix='/api/v1/mcp', tags=['mcp'])
@@ -1106,6 +1108,20 @@ async def chat_completion(
         await get_all_models(request, user=user)
 
     model_id = form_data.get('model', None)
+
+    # Course pinning: a course forces its own model regardless of the client choice.
+    course_id = form_data.get('course_id')
+    if course_id:
+        try:
+            from open_webui.models.courses import Courses
+
+            course = await Courses.get_course_by_id(course_id)
+            if course and course.model_id and course.model_id in (request.app.state.MODELS or {}):
+                form_data['model'] = course.model_id
+                model_id = course.model_id
+        except Exception as e:
+            log.debug(f'course model pin failed: {e}')
+
     set_audit_model(model_id)
     tasks = form_data.pop('background_tasks', None)
     normalize_machine_id(form_data)

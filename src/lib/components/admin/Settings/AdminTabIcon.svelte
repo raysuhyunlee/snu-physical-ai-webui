@@ -40,6 +40,8 @@
 	<Group {className} {strokeWidth} />
 {:else if id === 'functions'}
 	<CodeBracket {className} {strokeWidth} />
+{:else if id === 'courses'}
+	<Page {className} {strokeWidth} />
 {:else if id === 'authentication'}
 	<Lock {className} {strokeWidth} />
 {:else if id === 'connections'}

@@ -38,6 +38,7 @@
 		tools,
 		skills,
 		machines,
+		courses,
 		user as _user,
 		embed,
 		showTabs,
@@ -3080,7 +3081,7 @@
 								</div>
 
 								<div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
-									{#if $models !== null}
+									{#if $models !== null && ($_user?.role === 'admin' || ($courses ?? []).length === 0)}
 										<div
 											class="flex min-w-0 {showMachineSelector
 												? 'max-w-[7.5rem]'

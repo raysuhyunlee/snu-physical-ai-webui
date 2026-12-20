@@ -53,6 +53,7 @@
 		machines,
 		functions,
 		selectedFolder as _selectedFolder,
+		selectedCourse,
 		teams,
 		folders as _folders,
 		showEmbeds as _showEmbeds,
@@ -399,6 +400,16 @@
 
 	let atSelectedModel: Model | undefined;
 	let selectedModelIds: string[] = [];
+
+	// Force the active course's pinned model when one is configured.
+	$: if ($selectedCourse?.model_id && ($models ?? []).length > 0) {
+		if (
+			!equal([$selectedCourse.model_id], selectedModels) &&
+			$models.some((m) => m.id === $selectedCourse.model_id)
+		) {
+			selectedModels = [$selectedCourse.model_id];
+		}
+	}
 	$: if (atSelectedModel !== undefined) {
 		selectedModelIds = [atSelectedModel.id];
 	} else {
@@ -5837,6 +5848,7 @@
 				chat_id: _chatId || undefined,
 				folder_id:
 					$selectedFolder?.id ?? ($temporaryChat && draftFolderId ? draftFolderId : undefined),
+				course_id: $selectedCourse?.id ?? undefined,
 
 				id: responseMessageId,
 				...(messageIdsList ? { message_ids: messageIdsList } : {}),

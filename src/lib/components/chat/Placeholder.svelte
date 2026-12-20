@@ -13,7 +13,7 @@
 
 	import { updateFolderById } from '$lib/apis/folders';
 
-	import { config, user, selectedFolder, activeFolders, activity, activityView } from '$lib/stores';
+	import { config, user, selectedFolder, activeFolders, activity, activityView, courses, selectedCourse } from '$lib/stores';
 	import { sanitizeResponseContent, extractCurlyBraceWords } from '$lib/utils';
 	import {
 		resolveLocalizedModelDescription,
@@ -25,6 +25,7 @@
 	import { firstNameOf, getGreeting } from '$lib/utils/greeting';
 
 	import Suggestions from './Suggestions.svelte';
+	import CourseSelector from './CourseSelector.svelte';
 	import ContinueFolders from './ContinueFolders.svelte';
 	import Activity from './Activity.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
@@ -231,7 +232,16 @@
 {#snippet greetingTile()}
 	<div class="py-2 text-center text-3xl text-base-800 dark:text-base-100">
 		<div class="w-full flex flex-col justify-center items-center">
-			{#if showGreeting}
+			{#if ($courses ?? []).length > 0}
+				<div class="mb-3 w-full flex justify-center">
+					<CourseSelector />
+				</div>
+			{/if}
+			{#if $selectedCourse?.name}
+				<h2 class="px-5 max-w-xl text-2xl line-clamp-1" in:fade={{ duration: 100 }}>
+					{$selectedCourse.name}
+				</h2>
+			{:else if showGreeting}
 				<h2 class="px-5 max-w-xl text-2xl line-clamp-1" in:fade={{ duration: 100 }}>
 					{greeting}
 				</h2>
@@ -294,7 +304,7 @@
 				</div>
 			{/if}
 
-			{#if selectedModelDescription}
+			{#if selectedModelDescription && !$selectedCourse?.name}
 				<div class="mt-1 flex">
 					<div in:fade={{ duration: 100, delay: 50 }}>
 						<Tooltip

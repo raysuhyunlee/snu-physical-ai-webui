@@ -743,6 +743,7 @@ async def get_attached_knowledge(model: dict, metadata: dict, user: UserModel) -
     for source, items in (
         ('model', model_meta.get('knowledge') or []),
         ('folder', metadata.get('folder_knowledge') or []),
+        ('course', metadata.get('course_knowledge') or []),
     ):
         for item in items:
             if not isinstance(item, dict):
