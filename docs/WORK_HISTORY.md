@@ -100,18 +100,20 @@
 
 ## 7. 남은 작업
 
-- [ ] **강의(Course) 기능 이식**
-  - 강의 = 지식(Knowledge) 컬렉션 1:1 매핑, 관리자만 강의/자료 편집, 인증 사용자 조회 가능
-  - 채팅 요청에 `course_id`를 실어 해당 강의 지식 컬렉션을 RAG 컨텍스트로 주입
-  - 강의별 모델 고정(`course.model_id`): 서버에서 모델을 강제하고 요청에 `course_id` 포함
-  - 관리자 강의 관리 페이지(`/admin/courses`) + 상단 강의 선택기
-  - DB 마이그레이션(강의 테이블, `model_id`) — 신규 설치/기존 DB 모두 호환되도록 작성
-- [ ] **학생/관리자 선택 범위 구분**
-  - 비관리자에게 모델 선택기, 폴더별 모델 선택, 다중 모델 비교, Playground, Workspace 노출 차단
+- [x] **강좌(Course) 기능** — 2026-12-18 구현 완료 (커밋 `feat(courses): add admin-managed courses with per-course model pinning and RAG materials`)
+  - 강좌 = 지식(Knowledge) 컬렉션 1:1 매핑(`course:<이름>`), 관리자만 강좌/자료 편집, 인증 사용자 조회 가능
+  - 강좌 지식 컬렉션은 모든 로그인 사용자에게 공개(`user:*` read)로 생성
+  - 채팅 요청에 `course_id`를 실어 강좌 지식 컬렉션을 RAG 컨텍스트로 주입(legacy: `files`, native: `metadata.course_knowledge`)
+  - 강좌별 모델 고정(`course.model_id`): 서버(`main.py`/`utils/chat.py`)와 클라이언트(`Chat.svelte`)에서 강제
+  - 관리자 UI: Settings → Courses (`/settings/admin/courses`), 모델 미공개 시 경고 표시
+  - 새 채팅 화면 상단 강좌 탭(`CourseSelector`) + 강좌명 헤드라인, 강좌 존재 시 비관리자 모델 선택기 숨김
+  - DB 마이그레이션: `a1c0u2r3s4e5`(course 테이블) → `b2m0o3d4e5l6`(model_id) → `c0u1r2s3e4f5`(현재 head와 merge)
+- [ ] **학생/관리자 선택 범위 구분 (잔여)**
+  - 비관리자에게 폴더별 모델 선택, 다중 모델 비교, Playground, Workspace 노출 차단 (모델 선택기는 강좌 존재 시 이미 숨김)
   - 관리자/강의자는 기존 모델 편집 화면(시스템 프롬프트·지식·예시 프롬프트) 그대로 사용
-- [ ] **첫 화면/예시 프롬프트 정리**
-  - 시작 화면의 모델명 영역을 선택된 강의명으로 교체(없으면 인사말)
-  - 기본 예시 프롬프트 비움 유지 → 추후 강의별 예시 프롬프트로 대체
+- [ ] **첫 화면/예시 프롬프트 정리 (잔여)**
+  - [x] 시작 화면의 모델명 영역을 선택된 강좌명으로 교체(없으면 기존 표시 유지)
+  - 기본 예시 프롬프트 비움 유지 → 추후 강좌별 예시 프롬프트로 대체
 - [ ] **정적 이미지 자산 교체**: 로고/파비콘/스플래시/PWA 아이콘 등 새 브랜드 자산으로 교체
 - [ ] 최종 검증(타입 체크, 도커 빌드, 스모크 테스트) 후 `main` 반영
 
