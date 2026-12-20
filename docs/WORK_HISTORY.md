@@ -157,7 +157,7 @@
     - 시드 DB 복사본 업그레이드: `c0u1r2s3e4f5` → `d3p4r5o6m7p8`, 데이터 건수 유지(강좌 4·모델 5·지식 8·파일 27 등)
     - `/static/favicon.png` md5 = 새 브랜드 자산과 일치
     - `Courses` ORM으로 예시 프롬프트 생성·수정·재조회·삭제 라운드트립 확인
-  - `integrate/0.14` → `main` fast-forward 머지 완료
+  - `main`을 `integrate/0.14`로 교체(구 0.9.5 계보는 `archive/pre-0.14` 태그로 보존) 후 `origin/main`·`origin/integrate/0.14` 푸시 완료(`--force-with-lease`)
 
 ## 8. 운영 참고
 
@@ -197,3 +197,4 @@ docker run -d --name big-data-univ \
 
 - 이미지: 베이스 `big-data-univ:v0.14.2` 재빌드(`fdd17f906c5c`, 6.11GB, `BUILD_HASH=4d6bfd2b1`). 배포용 이미지(`deploy-20261220`)는 시드·구성 변경이 없어 재빌드/재푸시하지 않음(필요 시 `Dockerfile.deploy`로 재빌드 후 새 태그로 게시)
 - 문서: `README.md`(강좌 예시 프롬프트, 학생 제한), `CHANGELOG.md` 갱신
+- 반영: `main` = `integrate/0.14` = `84fe3a5f8` (`origin` 푸시 완료), 구 `main` 헤드는 태그 `archive/pre-0.14`(`e65eec6f9`)로 보존
