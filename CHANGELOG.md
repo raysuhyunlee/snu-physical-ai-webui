@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   초기 데이터를 시드 아카이브로 포함. 빈 데이터 볼륨 최초 기동 시 자동 시드(`SEED_DATA_ON_START=auto|force|false`)
 - 배포용 이미지 Docker Hub 게시: `wonseokthewonchoi/big-data-univ:deploy-20261220`(=`latest`, 비공개 저장소) —
   강좌 4·워크스페이스 모델 5·지식 8·스킬 3·업로드 파일 27개·벡터DB·임베딩 캐시 포함
+- 강좌별 예시 프롬프트: `course.prompt_suggestions` 컬럼(마이그레이션 `d3p4r5o6m7p8`)과 관리자 Settings → Courses의
+  Example Prompts 편집(추가/삭제/저장), 새 채팅 화면에서 강좌 프롬프트 우선 표시
 
 ### Changed
 
@@ -27,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   모델명은 새 채팅 상단 강좌명 아래에만 표시, `@모델`·`/model` 명령·`@` 모델 목록·URL 파라미터 무시) 강좌 모델로 서버에서 강제.
   새 채팅에서 선택한 강좌가 채팅에 저장되어 이후 유지됨
 - 비관리자는 강좌에 할당된 모델만 사용할 수 있으며, 강좌 모델 미지정/비공개 시 명시적 오류로 차단
+- 학생(일반 사용자) 제한: 폴더 기본 모델 선택·다중 모델 비교·Playground 노출 차단(관리자 전용)
+- 기본 예시 프롬프트 제거 수정: 설정이 비어 있을 때 내장 기본 문장 6개가 다시 표시되던 문제 수정
+- 정적 브랜드 자산 교체: 로고·파비콘(PNG/SVG/ICO)·스플래시·PWA/터치 아이콘을 `BDU` 모노그래프로 교체
+- ko-KR 번역 오류 수정: 강좌 고정 모델 안내 문구 2건 복구
 - 앱 표시 이름을 `Big Data Univ.`로 통일 (시작 배너, 타이틀, 알림, 오류 문구, 매니페스트 포함)
 - 기동 시 정적 매니페스트가 `Open WebUI`로 덮어써지던 문제 수정 (`static/static/site.webmanifest` 통일)
 - Ollama 연동을 기본 비활성화하고 관리자 화면/스크립트에서 제거

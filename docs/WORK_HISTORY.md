@@ -116,12 +116,21 @@
     - 일반 사용자는 강좌에 할당된 모델만 사용 가능(강좌 외 모델 요청 403)
     - 2026-12-20 수정: 새 채팅(`Placeholder.svelte`)과 기존 채팅(`Chat.svelte`) 입력창에 `lockedModelId`가 전달되지 않아
       모델 선택기가 계속 노출되던 문제 수정. 잠금 시 컴포저에서 모델 드롭다운/칩을 제거하고 `/model`·`@` 모델 목록도 숨김
-- [ ] **학생/관리자 선택 범위 구분 (잔여)**
-  - 비관리자에게 폴더별 모델 선택, 다중 모델 비교, Playground, Workspace 노출 차단 (모델 선택기는 강좌 잠금 시 컴포저에서 제거됨)
+- [x] **학생/관리자 선택 범위 구분** — 2026-12-20 완료 (커밋 `b655d78e0`)
+  - 비관리자에게 폴더별 모델 선택·다중 모델 비교·Playground 노출 차단
+    - `FolderModal.svelte`: 폴더 기본 모델 선택기를 관리자에게만 표시
+    - `ModelSelector.svelte`: 다중 모델 비교(`canCompare`)를 관리자 전용으로 제한
+    - `playground/+layout.svelte`: 비관리자는 `/`로 리다이렉트 (사이드바 메뉴도 기존부터 관리자 전용)
+    - Workspace: 기존 권한 체계(`user.permissions.workspace.*` 기본 `false`)와 `Workspace.svelte` 리다이렉트로 이미 차단 (변경 없음)
   - 관리자/강의자는 기존 모델 편집 화면(시스템 프롬프트·지식·예시 프롬프트) 그대로 사용
-- [ ] **첫 화면/예시 프롬프트 정리 (잔여)**
+- [x] **첫 화면/예시 프롬프트 정리** — 2026-12-20 완료 (커밋 `b22614f17`)
   - [x] 시작 화면의 모델명 영역을 선택된 강좌명으로 교체(없으면 기존 표시 유지)
-  - 기본 예시 프롬프트 비움 유지 → 추후 강좌별 예시 프롬프트로 대체
+  - [x] 기본 예시 프롬프트 비움 — `/api/config`에 `default_prompt_suggestions`가 없을 때 내장 기본 6문장으로 폴백하던 문제 수정(`?? []`), 관리자 모델 기본값/편집 미리보기도 동일 처리
+  - [x] 강좌별 예시 프롬프트
+    - `course.prompt_suggestions` JSON 컬럼 + 마이그레이션 `d3p4r5o6m7p8`(down: `c0u1r2s3e4f5`)
+    - 관리자 Settings → Courses의 Example Prompts에서 추가/삭제/저장(모델 변경 시에도 유지)
+    - 새 채팅 화면(`Placeholder.svelte`): 강좌 프롬프트 → 모델 프롬프트 → 액티비티 → 기본 순으로 표시
+  - ko-KR 번역 복구: 커밋 `210bb027b`에서 깨진 강좌 고정 모델 안내 2건(`? ??? ...`) 수정
 - [x] **배포용 이미지 (초기 데이터 포함)** — 2026-12-20 구현 (`Dockerfile.deploy`, `deploy/seed-entrypoint.sh`)
   - 시드 스냅샷: `webui.db`(계정 2·강좌 4·워크스페이스 모델 5·지식 8·스킬 3·access_grant 15·config 437), `uploads/`, `vector_db/`, `cache/`
   - Hugging Face 캐시의 심볼릭 링크는 Windows 빌드 컨텍스트에서 전송 불가 → `deploy/seed-data.tar`로 묶어 `ADD`로 이미지에 포함
@@ -135,9 +144,20 @@
     `webui.db`(계정 2·강좌 4·모델 5·지식 8·스킬 3·파일 27·knowledge_file 25·access_grant 15·config 437·채팅 0),
     `uploads` 27개(692KB), `vector_db` 13MB, `cache` 1.1GB 포함 확인
   - 스냅샷 기준 시각: 2026-12-20 12:18 — 이후 변경분(강좌·자료·설정)은 이미지에 미포함, 필요 시 스냅샷→재빌드→재푸시
-- [ ] **배포 이미지 최신 데이터 재스냅샷·재푸시**: 현재 컨테이너에서 강좌·자료·설정 변경 시 `Dockerfile.deploy`로 재빌드 후 Docker Hub에 재푸시
-- [ ] **정적 이미지 자산 교체**: 로고/파비콘/스플래시/PWA 아이콘 등 새 브랜드 자산으로 교체 (manifest는 완료)
-- [ ] 최종 검증(타입 체크, 도커 빌드, 스모크 테스트) 후 `main` 반영
+- [x] **배포 이미지 최신 데이터 재스냅샷·재푸시** — 2026-12-20 검증 완료 (현재 데이터와 일치, 재작업 불필요)
+  - 로컬/원격 다이제스트(`sha256:744aabb…b5f73c`) 일치, 시드 아카이브·DB 내용이 실행 컨테이너 데이터와 동일(강좌 4·모델 5·지식 8·파일 27 등)
+  - 이후 강좌·자료·설정 또는 코드를 변경하면 스냅샷 → `Dockerfile.deploy` 재빌드 → 재푸시 필요 (2026-12-20 코드 변경분은 게시 이미지에 미포함)
+- [x] **정적 이미지 자산 교체** — 2026-12-20 완료 (커밋 `4d6bfd2b1`)
+  - 로고·파비콘(PNG/SVG/ICO)·스플래시·PWA/터치 아이콘을 `BDU` 모노그래프(파란 그라데이션)로 교체, 기존 픽셀 크기 유지
+- [x] 최종 검증(타입 체크, 도커 빌드, 스모크 테스트) 후 `main` 반영 — 2026-12-20 완료
+  - 타입 체크(`npm run check`): 기존 업스트림 코드의 strict 오류 5561건은 그대로, 이번 변경 영역 신규 오류 0건
+  - 도커 빌드: `big-data-univ:v0.14.2` (`fdd17f906c5c`, `BUILD_HASH=4d6bfd2b1`) 성공
+  - 스모크 테스트(임시 컨테이너, `ENABLE_USER_TERMINALS=false`):
+    - 신규 볼륨: `/health` 200, `/api/config`(Big Data Univ., 0.14.2), alembic `d3p4r5o6m7p8`, `course.prompt_suggestions` 컬럼 확인
+    - 시드 DB 복사본 업그레이드: `c0u1r2s3e4f5` → `d3p4r5o6m7p8`, 데이터 건수 유지(강좌 4·모델 5·지식 8·파일 27 등)
+    - `/static/favicon.png` md5 = 새 브랜드 자산과 일치
+    - `Courses` ORM으로 예시 프롬프트 생성·수정·재조회·삭제 라운드트립 확인
+  - `integrate/0.14` → `main` fast-forward 머지 완료
 
 ## 8. 운영 참고
 
@@ -165,3 +185,15 @@ docker run -d --name big-data-univ \
   - 대상 서버 실행: 빈 named volume(`-v big-data-univ:/app/backend/data`)이면 최초 기동 시 자동 시드
   - 자세한 절차와 주의사항은 [`README.md`](../README.md)의 "배포용 이미지" 절 참고
 - 자세한 설치/설정 방법은 [`README.md`](../README.md) 참고
+
+
+## 9. 2026-12-20 추가 작업 (`integrate/0.14`)
+
+| 커밋 | 내용 |
+|------|------|
+| `b22614f17` | `feat(courses): add per-course example prompts` — 강좌별 예시 프롬프트(DB·마이그레이션·관리자 UI·새 채팅 화면), 기본 예시 프롬프트 폴백 제거, ko-KR 번역 복구 |
+| `b655d78e0` | `feat(chat): restrict student model selection, compare and playground to admins` — 폴더 기본 모델 선택·다중 모델 비교·Playground를 관리자 전용으로 제한 |
+| `4d6bfd2b1` | `feat(branding): replace static brand assets with BDU monogram` — 로고/파비콘/스플래시/PWA 아이콘 교체 |
+
+- 이미지: 베이스 `big-data-univ:v0.14.2` 재빌드(`fdd17f906c5c`, 6.11GB, `BUILD_HASH=4d6bfd2b1`). 배포용 이미지(`deploy-20261220`)는 시드·구성 변경이 없어 재빌드/재푸시하지 않음(필요 시 `Dockerfile.deploy`로 재빌드 후 새 태그로 게시)
+- 문서: `README.md`(강좌 예시 프롬프트, 학생 제한), `CHANGELOG.md` 갱신
