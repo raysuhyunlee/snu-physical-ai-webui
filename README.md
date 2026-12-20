@@ -235,3 +235,4 @@ Gemini 채팅 모델은 **OpenAI 호환(OpenAI-compatible) 연결**로 추가합
 
 - 모든 설정값은 DB에 저장되어 재시작 후에도 유지됩니다.
 - 작업 이력과 남은 작업은 [`docs/WORK_HISTORY.md`](docs/WORK_HISTORY.md)를 참고하세요.
+- 개발·유지보수 작업은 `integrate/0.14` 브랜치에서 진행합니다. `main`도 같은 커밋을 가리키며, 구 0.9.5 계보는 태그 `archive/pre-0.14`로 보존되어 있습니다.

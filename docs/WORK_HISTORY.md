@@ -5,7 +5,8 @@
 ## 1. 개요
 
 - 현재 버전: `0.14.2`
-- 작업 브랜치: `integrate/0.14`
+- 작업 브랜치: `integrate/0.14` — **앞으로 모든 개발·수정 작업은 이 브랜치에서 진행** (2026-12-20 결정).
+  `main`도 동일 커밋을 가리키며, 구 0.9.5 기반 포크 이력은 태그 `archive/pre-0.14`로 보존
 - 작업 범위
   - 앱 표시 이름 등 브랜딩 정리 및 불필요한 UI/문서 정리
   - Ollama 연동 비활성화(소프트 제거)
@@ -185,6 +186,9 @@ docker run -d --name big-data-univ \
   - 대상 서버 실행: 빈 named volume(`-v big-data-univ:/app/backend/data`)이면 최초 기동 시 자동 시드
   - 자세한 절차와 주의사항은 [`README.md`](../README.md)의 "배포용 이미지" 절 참고
 - 자세한 설치/설정 방법은 [`README.md`](../README.md) 참고
+- **브랜치 정책**: 모든 개발·수정 작업은 `integrate/0.14`에서 진행한다. 검증 후 `integrate/0.14`를 푸시하고
+  `main`도 같은 커밋으로 맞춘다(`git branch -f main integrate/0.14 && git push origin integrate/0.14 main`).
+  구 0.9.5 계보는 태그 `archive/pre-0.14`로 보존한다.
 
 
 ## 9. 2026-12-20 추가 작업 (`integrate/0.14`)
@@ -198,3 +202,4 @@ docker run -d --name big-data-univ \
 - 이미지: 베이스 `big-data-univ:v0.14.2` 재빌드(`fdd17f906c5c`, 6.11GB, `BUILD_HASH=4d6bfd2b1`). 배포용 이미지(`deploy-20261220`)는 시드·구성 변경이 없어 재빌드/재푸시하지 않음(필요 시 `Dockerfile.deploy`로 재빌드 후 새 태그로 게시)
 - 문서: `README.md`(강좌 예시 프롬프트, 학생 제한), `CHANGELOG.md` 갱신
 - 반영: `main` = `integrate/0.14` = `origin/main` (2026-12-20 푸시 완료), 구 `main` 헤드는 태그 `archive/pre-0.14`(`e65eec6f9`)로 보존
+- 브랜치 정책(2026-12-20 결정): 현 상태(`main` = `integrate/0.14`)를 유지하며, 향후 모든 작업은 `integrate/0.14` 브랜치에서 진행
