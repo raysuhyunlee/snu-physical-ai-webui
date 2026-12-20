@@ -142,20 +142,28 @@
 	$: firstName = firstNameOf($user?.name);
 	$: showGreeting = !!firstName && !selectedModelDescription;
 	$: greeting = getGreeting((key, options) => $i18n.t(key, options), firstName);
-	// The model's own suggestions come first, then activity, then the default suggestions.
+	// The course's example prompts come first, then the model's own suggestions,
+	// then activity, then the default suggestions.
+	$: courseSuggestionPrompts = ($selectedCourse?.prompt_suggestions ?? [])
+		.filter((suggestion) => suggestion?.content?.trim?.())
+		.map((suggestion) => ({ ...suggestion, content: suggestion.content.trim() }));
 	$: modelSuggestionPrompts =
 		resolveLocalizedModelPromptSuggestions(atSelectedModel, $i18n.language) ??
 		resolveLocalizedModelPromptSuggestions(models[selectedModelIdx], $i18n.language);
+	$: activeSuggestionPrompts = courseSuggestionPrompts.length
+		? courseSuggestionPrompts
+		: modelSuggestionPrompts;
 	// A filtered list stays even when empty, so its menu can clear the filter.
 	$: showActivity =
-		!modelSuggestionPrompts?.length &&
+		!activeSuggestionPrompts?.length &&
 		(($activity?.length ?? 0) > 0 || !!($activityView.show || $activityView.actor));
 	// Until activity first loads, show neither rather than flash the defaults.
-	$: waitingForActivity = !modelSuggestionPrompts?.length && $activity === null;
+	$: waitingForActivity = !activeSuggestionPrompts?.length && $activity === null;
+	// Default suggestions stay empty unless an administrator configures them.
 	$: selectedSuggestionPrompts =
-		modelSuggestionPrompts ??
+		activeSuggestionPrompts ??
 		resolveLocalizedPromptSuggestions(
-			$config?.default_prompt_suggestions,
+			$config?.default_prompt_suggestions ?? [],
 			$config?.default_prompt_suggestions_i18n ?? {},
 			$i18n.language,
 			(key) => $i18n.t(key)

@@ -32,6 +32,9 @@ class Course(Base):
     # Pinned LLM model for this course; chat is forced to use it when set.
     model_id = Column(Text, nullable=True)
 
+    # Example prompts shown on the new-chat screen while this course is selected.
+    prompt_suggestions = Column(JSON, nullable=True)
+
     meta = Column(JSON, nullable=True)
 
     created_at = Column(BigInteger)
@@ -50,6 +53,8 @@ class CourseModel(BaseModel):
 
     model_id: Optional[str] = None
 
+    prompt_suggestions: Optional[list[dict]] = None
+
     meta: Optional[dict] = None
 
     created_at: int  # timestamp in epoch
@@ -64,6 +69,7 @@ class CourseModel(BaseModel):
 class CourseForm(BaseModel):
     name: str
     model_id: Optional[str] = None
+    prompt_suggestions: Optional[list[dict]] = None
 
 
 class CourseUserModel(CourseModel):

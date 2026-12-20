@@ -24,6 +24,7 @@
 
 	let selectedCourse: any = null; // detailed course (with files)
 	let uploading = false;
+	let savingPrompts = false;
 
 	// create form
 	let showCreate = false;
@@ -41,10 +42,13 @@
 	};
 
 	const selectCourse = async (id: string) => {
-		selectedCourse = await getCourseById(getAccessToken(), id).catch((e) => {
+		const course = await getCourseById(getAccessToken(), id).catch((e) => {
 			toast.error(`${e}`);
 			return null;
 		});
+		selectedCourse = course
+			? { ...course, prompt_suggestions: course.prompt_suggestions ?? [] }
+			: null;
 	};
 
 	const createHandler = async () => {
@@ -70,14 +74,59 @@
 		const modelId = (event.currentTarget as HTMLSelectElement).value || null;
 		const res = await updateCourseById(getAccessToken(), selectedCourse.id, {
 			name: selectedCourse.name,
-			model_id: modelId
+			model_id: modelId,
+			prompt_suggestions: selectedCourse.prompt_suggestions ?? []
 		}).catch((e) => {
 			toast.error(`${e}`);
 			return null;
 		});
 		if (res) {
-			selectedCourse = { ...selectedCourse, model_id: res.model_id ?? null };
+			selectedCourse = {
+				...selectedCourse,
+				model_id: res.model_id ?? null,
+				prompt_suggestions: res.prompt_suggestions ?? []
+			};
 			toast.success($i18n.t('Course model updated'));
+			await loadCourses();
+		}
+	};
+
+	const addPromptHandler = () => {
+		if (!selectedCourse) return;
+		selectedCourse = {
+			...selectedCourse,
+			prompt_suggestions: [...(selectedCourse.prompt_suggestions ?? []), { content: '' }]
+		};
+	};
+
+	const removePromptHandler = (index: number) => {
+		if (!selectedCourse) return;
+		selectedCourse = {
+			...selectedCourse,
+			prompt_suggestions: (selectedCourse.prompt_suggestions ?? []).filter(
+				(_: unknown, i: number) => i !== index
+			)
+		};
+	};
+
+	const savePromptsHandler = async () => {
+		if (!selectedCourse) return;
+		savingPrompts = true;
+		const prompt_suggestions = (selectedCourse.prompt_suggestions ?? [])
+			.map((suggestion: any) => ({ ...suggestion, content: (suggestion?.content ?? '').trim() }))
+			.filter((suggestion: any) => suggestion.content);
+		const res = await updateCourseById(getAccessToken(), selectedCourse.id, {
+			name: selectedCourse.name,
+			model_id: selectedCourse.model_id ?? null,
+			prompt_suggestions
+		}).catch((e) => {
+			toast.error(`${e}`);
+			return null;
+		});
+		savingPrompts = false;
+		if (res) {
+			selectedCourse = { ...selectedCourse, prompt_suggestions: res.prompt_suggestions ?? [] };
+			toast.success($i18n.t('Course prompts saved'));
 			await loadCourses();
 		}
 	};
@@ -213,6 +262,49 @@
 							{$i18n.t(
 								'Students can only use this course when the selected model is shared with them. Check the model access in Workspace → Models.'
 							)}
+						</div>
+					{/if}
+				</div>
+
+				<div class="flex flex-col gap-1">
+					<div class="flex items-center justify-between">
+						<div class="text-sm font-medium">{$i18n.t('Example Prompts')}</div>
+						<button
+							class="px-2.5 py-1 text-sm rounded-lg bg-base-100 dark:bg-base-850 hover:bg-base-200 dark:hover:bg-base-800 transition"
+							on:click={addPromptHandler}
+						>
+							{$i18n.t('Add prompt')}
+						</button>
+					</div>
+					<div class="text-xs text-base-500">
+						{$i18n.t('Shown on the new chat screen while this course is selected.')}
+					</div>
+					{#each selectedCourse.prompt_suggestions ?? [] as suggestion, index}
+						<div class="flex items-center gap-2">
+							<input
+								class="min-w-0 flex-1 px-3 py-1.5 text-sm rounded-lg bg-base-50 dark:bg-base-900 outline-none"
+								placeholder={$i18n.t('Prompt')}
+								bind:value={suggestion.content}
+							/>
+							<button
+								class="text-xs text-red-500 hover:underline shrink-0"
+								on:click={() => removePromptHandler(index)}
+							>
+								{$i18n.t('Remove')}
+							</button>
+						</div>
+					{:else}
+						<div class="text-sm text-base-500 px-3 py-2">{$i18n.t('No example prompts yet')}</div>
+					{/each}
+					{#if (selectedCourse.prompt_suggestions ?? []).length > 0}
+						<div class="flex justify-end">
+							<button
+								class="px-2.5 py-1 text-sm rounded-lg bg-black text-white dark:bg-white dark:text-black transition disabled:opacity-60"
+								on:click={savePromptsHandler}
+								disabled={savingPrompts}
+							>
+								{$i18n.t('Save prompts')}
+							</button>
 						</div>
 					{/if}
 				</div>

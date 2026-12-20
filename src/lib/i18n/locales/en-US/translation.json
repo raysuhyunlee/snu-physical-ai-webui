@@ -6134,5 +6134,11 @@
 	"Select a course to manage its materials": "Select a course to manage its materials",
 	"Students can only use this course when the selected model is shared with them. Check the model access in Workspace → Models.": "Students can only use this course when the selected model is shared with them. Check the model access in Workspace → Models.",
 	"This course uses a fixed model.": "This course uses a fixed model.",
-	"The model assigned to this course is not available.": "The model assigned to this course is not available."
+	"The model assigned to this course is not available.": "The model assigned to this course is not available.",
+	"Example Prompts": "Example Prompts",
+	"Add prompt": "Add prompt",
+	"Save prompts": "Save prompts",
+	"Course prompts saved": "Course prompts saved",
+	"Shown on the new chat screen while this course is selected.": "Shown on the new chat screen while this course is selected.",
+	"No example prompts yet": "No example prompts yet"
 }

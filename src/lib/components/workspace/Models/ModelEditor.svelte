@@ -1735,7 +1735,7 @@
 											<LocalizedPromptSuggestions
 												promptSuggestions={info.meta.suggestion_prompts ??
 													resolveLocalizedPromptSuggestions(
-														$config?.default_prompt_suggestions,
+														$config?.default_prompt_suggestions ?? [],
 														$config?.default_prompt_suggestions_i18n ?? {},
 														editingLocale,
 														(key) => $i18n.t(key)

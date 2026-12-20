@@ -108,7 +108,7 @@
 		defaultParams = config?.DEFAULT_MODEL_PARAMS ?? {};
 		useDefaultPromptSuggestions = $appConfig?.default_prompt_suggestions == null;
 		promptSuggestions = resolveLocalizedPromptSuggestions(
-			$appConfig?.default_prompt_suggestions,
+			$appConfig?.default_prompt_suggestions ?? [],
 			{}
 		);
 		promptSuggestionsI18n = $appConfig?.default_prompt_suggestions_i18n ?? {};

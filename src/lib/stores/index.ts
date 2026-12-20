@@ -113,12 +113,17 @@ export const baseModels = derived(models, ($models) =>
 
 export const knowledge: Writable<null | Document[]> = writable(null);
 
+export type CoursePromptSuggestion = {
+	title?: string[] | null;
+	content: string;
+};
 export type Course = {
 	id: string;
 	user_id: string;
 	name: string;
 	knowledge_id?: string | null;
 	model_id?: string | null;
+	prompt_suggestions?: CoursePromptSuggestion[] | null;
 	meta?: Record<string, any> | null;
 	created_at: number;
 	updated_at: number;

@@ -74,7 +74,7 @@
 	$: selectedSuggestionPrompts =
 		modelSuggestionPrompts ??
 		resolveLocalizedPromptSuggestions(
-			$config?.default_prompt_suggestions,
+			$config?.default_prompt_suggestions ?? [],
 			$config?.default_prompt_suggestions_i18n ?? {},
 			$i18n.language,
 			(key) => $i18n.t(key)

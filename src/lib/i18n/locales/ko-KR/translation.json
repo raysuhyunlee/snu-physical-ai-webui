@@ -6133,6 +6133,12 @@
 	"No materials uploaded yet": "업로드된 자료가 없습니다",
 	"Select a course to manage its materials": "자료를 관리할 강좌를 선택하세요",
 	"Students can only use this course when the selected model is shared with them. Check the model access in Workspace → Models.": "선택한 모델이 학생에게 공개되어 있어야 학생이 이 강좌를 사용할 수 있습니다. Workspace → Models에서 모델 접근 권한을 확인하세요.",
-	"This course uses a fixed model.": "? ??? ?? ??? ?????.",
-	"The model assigned to this course is not available.": "? ??? ??? ??? ??? ? ????."
+	"This course uses a fixed model.": "이 강좌는 고정된 모델을 사용합니다.",
+	"The model assigned to this course is not available.": "이 강좌에 지정된 모델을 사용할 수 없습니다.",
+	"Example Prompts": "예시 프롬프트",
+	"Add prompt": "프롬프트 추가",
+	"Save prompts": "프롬프트 저장",
+	"Course prompts saved": "강좌 예시 프롬프트가 저장되었습니다",
+	"Shown on the new chat screen while this course is selected.": "이 강좌가 선택된 동안 새 채팅 화면에 표시됩니다.",
+	"No example prompts yet": "예시 프롬프트가 없습니다"
 }

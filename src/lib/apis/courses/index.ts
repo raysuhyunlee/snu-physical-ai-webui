@@ -36,10 +36,19 @@ export const getCourseById = async (token: string, id: string) => request(`/${id
 export const createNewCourse = async (token: string, name: string) =>
 	request('/create', token, { method: 'POST', body: JSON.stringify({ name }) });
 
+export type CoursePromptSuggestion = {
+	title?: string[] | null;
+	content: string;
+};
+
 export const updateCourseById = async (
 	token: string,
 	id: string,
-	form: { name: string; model_id?: string | null }
+	form: {
+		name: string;
+		model_id?: string | null;
+		prompt_suggestions?: CoursePromptSuggestion[] | null;
+	}
 ) => request(`/${id}/update`, token, { method: 'POST', body: JSON.stringify(form) });
 
 export const addFileToCourseById = async (token: string, id: string, fileId: string) =>
