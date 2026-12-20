@@ -129,6 +129,13 @@
   - `static/static/site.webmanifest`를 브랜드명으로 수정(기동 시 브랜드 manifest가 덮어써지던 문제 해결)
   - 검증: 새 볼륨·임시 포트에서 `[seed]` 로그/`/health`/`/api/config`(Big Data Univ., 0.14.2)/DB 카운트/브랜드 manifest 확인, HF 재다운로드 없음
   - 산출물: `big-data-univ:deploy-20261220`(`v0.14.2-seed`, 8.25GB), 베이스 `big-data-univ:v0.14.2`(`BUILD_HASH=ca31b27a4`, 6.11GB)
+  - Docker Hub 게시: `wonseokthewonchoi/big-data-univ` — 태그 `deploy-20261220`, `latest` (동일 다이제스트
+    `sha256:744aabb0297328426d8b317916288454a9cf1ec9a9e596a3d2ffd20882b5f73c`), 압축 크기 약 2.59GB, 저장소 비공개 전환
+  - 게시 이미지 재검증(로컬 이미지 ID = 원격 다이제스트): 이미지 내부 `/app/backend/data-seed/`에
+    `webui.db`(계정 2·강좌 4·모델 5·지식 8·스킬 3·파일 27·knowledge_file 25·access_grant 15·config 437·채팅 0),
+    `uploads` 27개(692KB), `vector_db` 13MB, `cache` 1.1GB 포함 확인
+  - 스냅샷 기준 시각: 2026-12-20 12:18 — 이후 변경분(강좌·자료·설정)은 이미지에 미포함, 필요 시 스냅샷→재빌드→재푸시
+- [ ] **배포 이미지 최신 데이터 재스냅샷·재푸시**: 현재 컨테이너에서 강좌·자료·설정 변경 시 `Dockerfile.deploy`로 재빌드 후 Docker Hub에 재푸시
 - [ ] **정적 이미지 자산 교체**: 로고/파비콘/스플래시/PWA 아이콘 등 새 브랜드 자산으로 교체 (manifest는 완료)
 - [ ] 최종 검증(타입 체크, 도커 빌드, 스모크 테스트) 후 `main` 반영
 
@@ -151,5 +158,10 @@ docker run -d --name big-data-univ \
 - 터미널 포트 기준 고정: `-e USER_TERMINAL_PORT_BASE=58081`
 - 배포용 이미지(초기 데이터 시드 포함): `docker build -f Dockerfile.deploy -t big-data-univ:deploy-20261220 .`
   - 시드 아카이브는 `deploy/seed-data.tar`(gitignore 대상, 계정·API 키 포함)이며, 빈 데이터 볼륨 최초 기동 시 자동 시드
+  - Docker Hub 게시본 받기(비공개 저장소 → `docker login` 필요):
+    `docker pull wonseokthewonchoi/big-data-univ:deploy-20261220`
+  - 오프라인 전달: `docker save wonseokthewonchoi/big-data-univ:deploy-20261220 -o big-data-univ_deploy_20261220.tar`
+    → 대상 서버에서 `docker load -i big-data-univ_deploy_20261220.tar`
+  - 대상 서버 실행: 빈 named volume(`-v big-data-univ:/app/backend/data`)이면 최초 기동 시 자동 시드
   - 자세한 절차와 주의사항은 [`README.md`](../README.md)의 "배포용 이미지" 절 참고
 - 자세한 설치/설정 방법은 [`README.md`](../README.md) 참고

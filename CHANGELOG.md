@@ -18,11 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `run.sh` 및 `docker-compose.yaml`에 도커 소켓 마운트 추가
 - 배포용 이미지(`Dockerfile.deploy`, `deploy/seed-entrypoint.sh`): 강좌·워크스페이스 모델·지식 기반·스킬·초기 계정·설정 등
   초기 데이터를 시드 아카이브로 포함. 빈 데이터 볼륨 최초 기동 시 자동 시드(`SEED_DATA_ON_START=auto|force|false`)
+- 배포용 이미지 Docker Hub 게시: `wonseokthewonchoi/big-data-univ:deploy-20261220`(=`latest`, 비공개 저장소) —
+  강좌 4·워크스페이스 모델 5·지식 8·스킬 3·업로드 파일 27개·벡터DB·임베딩 캐시 포함
 
 ### Changed
 
 - 강좌 채팅 모델 고정: 강좌가 적용된 채팅에서는 모델을 직접 바꿀 수 없고(입력창에서 모델 선택기·모델 칩 제거,
-  모델명은 새 채팅 상단 강좌명 아래에만 표시, `@모델`·`/model`·URL 파라미터 무시) 강좌 모델로 서버에서 강제.
+  모델명은 새 채팅 상단 강좌명 아래에만 표시, `@모델`·`/model` 명령·`@` 모델 목록·URL 파라미터 무시) 강좌 모델로 서버에서 강제.
   새 채팅에서 선택한 강좌가 채팅에 저장되어 이후 유지됨
 - 비관리자는 강좌에 할당된 모델만 사용할 수 있으며, 강좌 모델 미지정/비공개 시 명시적 오류로 차단
 - 앱 표시 이름을 `Big Data Univ.`로 통일 (시작 배너, 타이틀, 알림, 오류 문구, 매니페스트 포함)

@@ -22,7 +22,49 @@ sh run.sh
 
 ## 배포용 이미지 (초기 데이터 포함)
 
-강좌·워크스페이스 모델·지식 기반·스킬·계정 등 초기 데이터를 포함한 배포 전용 이미지를 만들 수 있습니다. (`Dockerfile.deploy` + `deploy/seed-entrypoint.sh`)
+강좌·워크스페이스 모델·지식 기반·스킬·계정 등 초기 데이터를 포함한 배포 전용 이미지입니다. (`Dockerfile.deploy` + `deploy/seed-entrypoint.sh`)
+
+### A. Docker Hub에서 바로 받기 (권장)
+
+이미 빌드·게시된 이미지를 사용합니다. 베이스 이미지나 Git 저장소 없이 이 이미지 하나에 강좌·자료·설정이 모두 포함되어 동작합니다.
+
+| 항목 | 값 |
+|------|-----|
+| 저장소 | `wonseokthewonchoi/big-data-univ` (비공개 저장소, `docker login` 필요) |
+| 태그 | `deploy-20261220` (고정, 권장), `latest` |
+| 다이제스트 | `sha256:744aabb0297328426d8b317916288454a9cf1ec9a9e596a3d2ffd20882b5f73c` |
+| 압축 크기 | 약 2.59GB (pull 시) |
+| 스냅샷 기준 | 2026-12-20 12:18 |
+
+```sh
+docker login
+docker pull wonseokthewonchoi/big-data-univ:deploy-20261220
+
+docker run -d --name big-data-univ -p 3000:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  -e WEBUI_SECRET_KEY="$(openssl rand -base64 32)" \
+  -v big-data-univ:/app/backend/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  --restart unless-stopped \
+  wonseokthewonchoi/big-data-univ:deploy-20261220
+```
+
+이미지에 포함된 초기 데이터(빈 데이터 볼륨 최초 기동 시 자동 시드):
+
+| 항목 | 내용 |
+|------|------|
+| 강좌 | 4개 — 공통 입문 과정, 심화 과정 1~3 (강좌별 모델·지식 ID 매핑 포함) |
+| 워크스페이스 모델 | 5개 — `BasicCourse_Model`, `SpeedTest_Model`, `Idol_Model`, `SmartItem_Model`, `DeepSeek-V4-Pro` |
+| 지식 기반 | 8개 — 강좌별 `course:` 컬렉션 4개 포함 |
+| 스킬 | 3개 — `idol-*` 가이드라인 스킬 |
+| 업로드 파일 | 27개 (692KB) — 강좌 자료 원본(HTML/INO/MD 등) |
+| 벡터DB | Chroma 13MB — 강좌 지식 임베딩 |
+| 임베딩 캐시 | 1.1GB — 첫 기동 시 인터넷 없이 임베딩 모델 로드 |
+| 계정 | 초기 관리자 2개 (스냅샷 시점 비밀번호) |
+| 설정 | config 437행 (LLM 연결·API 키 포함) |
+| 채팅 기록 | 없음 (스냅샷 시점 0건) |
+
+### B. 직접 빌드하기
 
 1. 베이스 이미지 빌드
 
@@ -61,14 +103,29 @@ sh run.sh
      big-data-univ:deploy-20261220
    ```
 
+5. (선택) Docker Hub에 게시
+
+   ```sh
+   docker tag big-data-univ:deploy-20261220 <dockerhub-user>/big-data-univ:deploy-20261220
+   docker push <dockerhub-user>/big-data-univ:deploy-20261220
+   ```
+
+   - 초기 계정·API 키가 포함되므로 **비공개 저장소** 사용을 권장합니다.
+
+### 시드 동작 / 주의사항
+
 | 환경 변수 | 기본값 | 설명 |
 |-----------|--------|------|
 | `SEED_DATA_ON_START` | `auto` | `auto`: DB(`webui.db`)가 없을 때만 시드, `force`: 항상 덮어씀, `false`: 비활성 |
 | `SEED_DATA_DIR` | `/app/backend/data-seed` | 이미지에 포함된 시드 데이터 경로 |
 
 - 데이터 볼륨은 반드시 **named volume**으로 마운트하세요. bind mount는 이미지에 내장된 임베딩/whisper 캐시가 복사되지 않습니다.
-- 기존 데이터가 들어 있는 볼륨에 실행하면 자동 시드되지 않습니다(초기화하려면 `-e SEED_DATA_ON_START=force`).
-- 배포 이미지에는 초기 관리자 계정(비밀번호 해시)과 LLM 연결/API 키 설정이 포함됩니다. 사설 레지스트리/오프라인 배포 전용으로 사용하고, 배포 후 비밀번호와 API 키를 교체하세요.
+- 빈 볼륨(또는 볼륨 미지정) 최초 기동 시 `[seed]` 로그와 함께 자동으로 복사됩니다. 데이터가 이미 들어 있는 볼륨에서는 시드를 건너뜁니다(초기화하려면 `-e SEED_DATA_ON_START=force`).
+- 스냅샷 기준 시각(2026-12-20 12:18) 이후 변경된 강좌·자료·설정은 이미지에 포함되지 않습니다. 최신 상태로 배포하려면 스냅샷 → 이미지 재빌드 → 재푸시가 필요합니다.
+- 사용자별 터미널 컨테이너는 이미지에 포함되지 않으며 대상 서버에서 새로 생성됩니다. `-v /var/run/docker.sock:/var/run/docker.sock` 마운트와 대상 서버의 `ghcr.io/open-webui/open-terminal` 이미지가 필요합니다(없어도 강좌·채팅·RAG는 동작하며 터미널만 생성되지 않음). 불필요하면 `-e ENABLE_USER_TERMINALS=false`.
+- LLM 채팅/RAG 답변 생성에는 config에 포함된 API 키와 외부 네트워크가 필요합니다.
+- 이미지는 `linux/amd64` 전용입니다(ARM 서버에서는 에뮬레이션 필요).
+- 배포 이미지에는 초기 관리자 계정(비밀번호 해시)과 LLM 연결/API 키 설정이 포함됩니다. 사설/비공개 레지스트리 또는 오프라인 배포 전용으로 사용하고, 배포 후 비밀번호와 API 키를 교체하세요.
 - `WEBUI_SECRET_KEY`를 지정하지 않으면 컨테이너를 재생성할 때마다 키가 새로 생성되어 모든 사용자가 로그아웃됩니다.
 
 ---
