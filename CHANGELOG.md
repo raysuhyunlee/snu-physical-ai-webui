@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   사용자 삭제 시 컨테이너·볼륨·연결을 함께 제거
 - 서버 시작 시 터미널 백필 및 고아 컨테이너/연결 정리
 - `run.sh` 및 `docker-compose.yaml`에 도커 소켓 마운트 추가
+- 배포용 이미지(`Dockerfile.deploy`, `deploy/seed-entrypoint.sh`): 강좌·워크스페이스 모델·지식 기반·스킬·초기 계정·설정 등
+  초기 데이터를 시드 아카이브로 포함. 빈 데이터 볼륨 최초 기동 시 자동 시드(`SEED_DATA_ON_START=auto|force|false`)
 
 ### Changed
 
@@ -24,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   새 채팅에서 선택한 강좌가 채팅에 저장되어 이후 유지됨
 - 비관리자는 강좌에 할당된 모델만 사용할 수 있으며, 강좌 모델 미지정/비공개 시 명시적 오류로 차단
 - 앱 표시 이름을 `Big Data Univ.`로 통일 (시작 배너, 타이틀, 알림, 오류 문구, 매니페스트 포함)
+- 기동 시 정적 매니페스트가 `Open WebUI`로 덮어써지던 문제 수정 (`static/static/site.webmanifest` 통일)
 - Ollama 연동을 기본 비활성화하고 관리자 화면/스크립트에서 제거
 - 문서 정리: 설치 담당자용 한국어 `README.md`로 재작성, 프로젝트 변경 이력으로 `CHANGELOG.md` 갱신
 

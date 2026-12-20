@@ -20,6 +20,59 @@ sh run.sh
 
 ---
 
+## 배포용 이미지 (초기 데이터 포함)
+
+강좌·워크스페이스 모델·지식 기반·스킬·계정 등 초기 데이터를 포함한 배포 전용 이미지를 만들 수 있습니다. (`Dockerfile.deploy` + `deploy/seed-entrypoint.sh`)
+
+1. 베이스 이미지 빌드
+
+   ```sh
+   docker build --build-arg BUILD_HASH=$(git rev-parse --short HEAD) -t big-data-univ:v0.14.2 .
+   ```
+
+2. 초기 데이터 스냅샷 준비 — `deploy/seed-data/`, `deploy/seed-data.tar` (git에 커밋되지 않음)
+
+   컨테이너를 잠시 중지하고 데이터 볼륨에서 `webui.db*`, `uploads/`, `vector_db/`, `cache/`(임베딩·whisper 등 모델 캐시)를 복사한 뒤, Docker 빌드 컨텍스트에서 Hugging Face 캐시의 심볼릭 링크를 보존하기 위해 tar 아카이브로 묶습니다.
+
+   ```sh
+   docker stop big-data-univ
+   docker run --rm -v big-data-univ:/data:ro -v "$PWD/deploy/seed-data:/out" big-data-univ:v0.14.2 \
+     sh -c 'cp -a /data/webui.db* /data/uploads /data/vector_db /data/cache /out/'
+   docker run --rm -v "$PWD/deploy/seed-data:/seed:ro" -v "$PWD/deploy:/out" big-data-univ:v0.14.2 \
+     sh -c 'tar -cf /out/seed-data.tar -C /seed webui.db uploads vector_db cache'
+   docker start big-data-univ
+   ```
+
+3. 배포 이미지 빌드
+
+   ```sh
+   docker build -f Dockerfile.deploy -t big-data-univ:deploy-20261220 .
+   ```
+
+4. 배포 서버에서 실행 — 빈 named volume이면 최초 기동 시 자동으로 시드됩니다.
+
+   ```sh
+   docker run -d --name big-data-univ -p 3000:8080 \
+     --add-host=host.docker.internal:host-gateway \
+     -e WEBUI_SECRET_KEY="$(openssl rand -base64 32)" \
+     -v big-data-univ:/app/backend/data \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     --restart unless-stopped \
+     big-data-univ:deploy-20261220
+   ```
+
+| 환경 변수 | 기본값 | 설명 |
+|-----------|--------|------|
+| `SEED_DATA_ON_START` | `auto` | `auto`: DB(`webui.db`)가 없을 때만 시드, `force`: 항상 덮어씀, `false`: 비활성 |
+| `SEED_DATA_DIR` | `/app/backend/data-seed` | 이미지에 포함된 시드 데이터 경로 |
+
+- 데이터 볼륨은 반드시 **named volume**으로 마운트하세요. bind mount는 이미지에 내장된 임베딩/whisper 캐시가 복사되지 않습니다.
+- 기존 데이터가 들어 있는 볼륨에 실행하면 자동 시드되지 않습니다(초기화하려면 `-e SEED_DATA_ON_START=force`).
+- 배포 이미지에는 초기 관리자 계정(비밀번호 해시)과 LLM 연결/API 키 설정이 포함됩니다. 사설 레지스트리/오프라인 배포 전용으로 사용하고, 배포 후 비밀번호와 API 키를 교체하세요.
+- `WEBUI_SECRET_KEY`를 지정하지 않으면 컨테이너를 재생성할 때마다 키가 새로 생성되어 모든 사용자가 로그아웃됩니다.
+
+---
+
 ## 환경 설정 (설치 후 1회)
 
 관리자 계정으로 로그인 → **Admin Panel → Settings**
@@ -98,7 +151,7 @@ Gemini 채팅 모델은 **OpenAI 호환(OpenAI-compatible) 연결**로 추가합
 
 - 새 채팅 화면 상단에 강좌 탭이 표시되며, 항상 하나의 강좌가 선택됩니다(선택은 브라우저에 기억됨).
 - 선택한 강좌의 이름과 **강좌에 지정된 모델**이 화면 상단에 표시되고, 채팅은 해당 강좌 자료를 RAG 컨텍스트로 사용합니다.
-- 강좌가 선택된 채팅에서는 **모델을 직접 바꿀 수 없습니다** — 모델 선택기 대신 고정 모델이 표시되며, `@모델` 멘션·`/model` 명령·URL 파라미터도 적용되지 않습니다. 모델은 관리자/사용자 구분 없이 강좌 모델로 고정됩니다.
+- 강좌가 선택된 채팅에서는 **모델을 직접 바꿀 수 없습니다** — 입력창(컴포저)에서 모델 선택기가 제거되고 모델명은 새 채팅 상단 강좌명 아래에만 표시되며, `@모델` 멘션·`/model` 명령·URL 파라미터도 적용되지 않습니다. 모델은 관리자/사용자 구분 없이 강좌 모델로 고정됩니다.
 - 강좌에 모델이 지정되지 않았거나 그 모델이 사용자에게 공개되지 않은 경우 채팅이 차단되고 안내가 표시됩니다.
 - 일반 사용자는 강좌에 할당된 모델만 사용할 수 있습니다.
 - 새 채팅에서 선택한 강좌는 그 채팅에 저장되어, 이후 그 채팅은 항상 같은 강좌와 모델을 유지합니다.

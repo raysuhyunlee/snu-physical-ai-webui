@@ -322,3 +322,4 @@ cypress/screenshots
 
 # Deployment seed data snapshot (contains accounts and API keys; never commit)
 deploy/seed-data/
+deploy/seed-data.tar

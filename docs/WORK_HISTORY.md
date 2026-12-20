@@ -122,7 +122,14 @@
 - [ ] **첫 화면/예시 프롬프트 정리 (잔여)**
   - [x] 시작 화면의 모델명 영역을 선택된 강좌명으로 교체(없으면 기존 표시 유지)
   - 기본 예시 프롬프트 비움 유지 → 추후 강좌별 예시 프롬프트로 대체
-- [ ] **정적 이미지 자산 교체**: 로고/파비콘/스플래시/PWA 아이콘 등 새 브랜드 자산으로 교체
+- [x] **배포용 이미지 (초기 데이터 포함)** — 2026-12-20 구현 (`Dockerfile.deploy`, `deploy/seed-entrypoint.sh`)
+  - 시드 스냅샷: `webui.db`(계정 2·강좌 4·워크스페이스 모델 5·지식 8·스킬 3·access_grant 15·config 437), `uploads/`, `vector_db/`, `cache/`
+  - Hugging Face 캐시의 심볼릭 링크는 Windows 빌드 컨텍스트에서 전송 불가 → `deploy/seed-data.tar`로 묶어 `ADD`로 이미지에 포함
+  - `SEED_DATA_ON_START=auto|force|false`: 빈 named volume 최초 기동 시 자동 시드, 기존 DB가 있으면 건너뜀
+  - `static/static/site.webmanifest`를 브랜드명으로 수정(기동 시 브랜드 manifest가 덮어써지던 문제 해결)
+  - 검증: 새 볼륨·임시 포트에서 `[seed]` 로그/`/health`/`/api/config`(Big Data Univ., 0.14.2)/DB 카운트/브랜드 manifest 확인, HF 재다운로드 없음
+  - 산출물: `big-data-univ:deploy-20261220`(`v0.14.2-seed`, 8.25GB), 베이스 `big-data-univ:v0.14.2`(`BUILD_HASH=ca31b27a4`, 6.11GB)
+- [ ] **정적 이미지 자산 교체**: 로고/파비콘/스플래시/PWA 아이콘 등 새 브랜드 자산으로 교체 (manifest는 완료)
 - [ ] 최종 검증(타입 체크, 도커 빌드, 스모크 테스트) 후 `main` 반영
 
 ## 8. 운영 참고
@@ -142,4 +149,7 @@ docker run -d --name big-data-univ \
 
 - 사용자 터미널 기능 비활성화: `-e ENABLE_USER_TERMINALS=false`
 - 터미널 포트 기준 고정: `-e USER_TERMINAL_PORT_BASE=58081`
+- 배포용 이미지(초기 데이터 시드 포함): `docker build -f Dockerfile.deploy -t big-data-univ:deploy-20261220 .`
+  - 시드 아카이브는 `deploy/seed-data.tar`(gitignore 대상, 계정·API 키 포함)이며, 빈 데이터 볼륨 최초 기동 시 자동 시드
+  - 자세한 절차와 주의사항은 [`README.md`](../README.md)의 "배포용 이미지" 절 참고
 - 자세한 설치/설정 방법은 [`README.md`](../README.md) 참고

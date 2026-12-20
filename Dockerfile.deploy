@@ -1,18 +1,20 @@
 # syntax=docker/dockerfile:1
 # Deployment image with bundled initial data (courses, workspace models,
-# knowledge bases, skills, accounts). The snapshot in deploy/seed-data is
-# copied into /app/backend/data-seed and seeded into an empty data volume on
-# first start by deploy/seed-entrypoint.sh.
+# knowledge bases, skills, accounts). The snapshot archive deploy/seed-data.tar
+# is extracted into /app/backend/data-seed and seeded into an empty data volume
+# on first start by deploy/seed-entrypoint.sh.
 #
 # Build the base image first, then this image:
 #   docker build --build-arg BUILD_HASH=$(git rev-parse --short HEAD) -t big-data-univ:v0.14.2 .
 #   docker build -f Dockerfile.deploy -t big-data-univ:deploy-20261220 .
+# The tar archive preserves the Hugging Face cache symlinks that cannot be sent
+# through the Windows Docker build context directly.
 ARG BASE_IMAGE=big-data-univ:v0.14.2
 FROM ${BASE_IMAGE}
 
 USER 0:0
 
-COPY deploy/seed-data/ /app/backend/data-seed/
+ADD deploy/seed-data.tar /app/backend/data-seed/
 COPY deploy/seed-entrypoint.sh /usr/local/bin/bigdata-seed-entrypoint
 
 RUN chmod +x /usr/local/bin/bigdata-seed-entrypoint && \
