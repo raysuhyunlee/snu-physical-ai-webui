@@ -197,4 +197,4 @@ docker run -d --name big-data-univ \
 
 - 이미지: 베이스 `big-data-univ:v0.14.2` 재빌드(`fdd17f906c5c`, 6.11GB, `BUILD_HASH=4d6bfd2b1`). 배포용 이미지(`deploy-20261220`)는 시드·구성 변경이 없어 재빌드/재푸시하지 않음(필요 시 `Dockerfile.deploy`로 재빌드 후 새 태그로 게시)
 - 문서: `README.md`(강좌 예시 프롬프트, 학생 제한), `CHANGELOG.md` 갱신
-- 반영: `main` = `integrate/0.14` = `84fe3a5f8` (`origin` 푸시 완료), 구 `main` 헤드는 태그 `archive/pre-0.14`(`e65eec6f9`)로 보존
+- 반영: `main` = `integrate/0.14` = `origin/main` (2026-12-20 푸시 완료), 구 `main` 헤드는 태그 `archive/pre-0.14`(`e65eec6f9`)로 보존
