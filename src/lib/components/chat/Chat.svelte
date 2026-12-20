@@ -53,6 +53,7 @@
 		machines,
 		functions,
 		selectedFolder as _selectedFolder,
+		courses,
 		selectedCourse,
 		teams,
 		folders as _folders,
@@ -401,15 +402,6 @@
 	let atSelectedModel: Model | undefined;
 	let selectedModelIds: string[] = [];
 
-	// Force the active course's pinned model when one is configured.
-	$: if ($selectedCourse?.model_id && ($models ?? []).length > 0) {
-		if (
-			!equal([$selectedCourse.model_id], selectedModels) &&
-			$models.some((m) => m.id === $selectedCourse.model_id)
-		) {
-			selectedModels = [$selectedCourse.model_id];
-		}
-	}
 	$: if (atSelectedModel !== undefined) {
 		selectedModelIds = [atSelectedModel.id];
 	} else {
@@ -629,6 +621,23 @@
 	};
 
 	let chat: any = null;
+
+	// Course context: saved chats keep their stored course; new chats use the selected course.
+	let activeCourse: any = null;
+	$: activeCourse = chat?.meta?.course_id
+		? (($courses ?? []).find((course) => course.id === chat.meta.course_id) ?? null)
+		: chat
+			? null
+			: $selectedCourse;
+	$: lockedModelId = activeCourse?.model_id ?? null;
+
+	// A course forces its model: users cannot pick another model in its chats.
+	$: if (lockedModelId) {
+		if (!equal([lockedModelId], selectedModels)) {
+			selectedModels = [lockedModelId];
+		}
+	}
+
 	$: chatFolderId = (chat ? chat.folder_id : (draftFolderId ?? $selectedFolder?.id)) ?? null;
 	$: if ($machines && chatFolderId)
 		void loadFolderDetails(getAccessToken(), chatFolderId).catch(() => null);
@@ -4353,6 +4362,7 @@
 			...(event ? { event: event } : {}),
 			chat_id: _chatId,
 			session_id: sessionId,
+			course_id: activeCourse?.id ?? undefined,
 			id: responseMessageId
 		}).catch((error) => {
 			toast.error(`${error}`);
@@ -4881,6 +4891,13 @@
 	};
 
 	const handleModelCommand = (modelId = '') => {
+		if (lockedModelId && modelId) {
+			toast.message($i18n.t('This course uses a fixed model.'));
+			messageInput?.setText('');
+			prompt = '';
+			messageInput?.focus({ preventScroll: true });
+			return;
+		}
 		if (!modelId) {
 			const currentModels = (atSelectedModel?.id ? [atSelectedModel.id] : selectedModels).filter(
 				Boolean
@@ -5214,6 +5231,10 @@
 			bridge: bridgeRequest = null
 		}: { _raw?: boolean; bridge?: { userMessageId: string; modelId: string } | null } = {}
 	): Promise<BridgeSubmission> => {
+		if (lockedModelId && !($models ?? []).some((m) => m.id === lockedModelId)) {
+			toast.error($i18n.t('The model assigned to this course is not available.'));
+			return { status: 'rejected' };
+		}
 		if (embedded && onBeforeNoteSubmit) {
 			try {
 				await onBeforeNoteSubmit();
@@ -5848,7 +5869,7 @@
 				chat_id: _chatId || undefined,
 				folder_id:
 					$selectedFolder?.id ?? ($temporaryChat && draftFolderId ? draftFolderId : undefined),
-				course_id: $selectedCourse?.id ?? undefined,
+				course_id: activeCourse?.id ?? undefined,
 
 				id: responseMessageId,
 				...(messageIdsList ? { message_ids: messageIdsList } : {}),
@@ -7367,6 +7388,7 @@
 									bind:selectedModelIdx
 									{history}
 									bind:selectedModels
+									{lockedModelId}
 									onModelSelect={saveControls}
 									bind:chatFiles
 									bind:params

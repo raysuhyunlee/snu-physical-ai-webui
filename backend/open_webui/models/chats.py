@@ -2870,6 +2870,19 @@ class ChatTable:
             await session.commit()
             return True
 
+    async def set_chat_course_id(self, id: str, course_id: str | None, db: AsyncSession | None = None) -> bool:
+        """Bind (or with None, clear) the course a chat belongs to in its meta."""
+        async with get_async_db_context(db) as session:
+            row = (await session.execute(select(Chat.meta).filter_by(id=id))).one_or_none()
+            if row is None:
+                return False
+            meta = {key: value for key, value in (row[0] or {}).items() if key != 'course_id'}
+            if course_id is not None:
+                meta['course_id'] = course_id
+            await session.execute(update(Chat).filter_by(id=id).values(meta=meta))
+            await session.commit()
+            return True
+
     async def count_all_chats_by_folder_id(
         self,
         folder_id: str,

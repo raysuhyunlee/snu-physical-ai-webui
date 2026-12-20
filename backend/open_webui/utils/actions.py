@@ -32,6 +32,21 @@ async def chat_action(request: Request, action_id: str, form_data: dict, user: A
     if not request.app.state.MODELS:
         await get_all_models(request, user=user)
 
+    # Course rules: a course forces its own model; non-admins may only use course models.
+    from open_webui.models.courses import Courses, resolve_request_course
+
+    applied_course = await resolve_request_course(
+        form_data.get('course_id'), form_data.get('chat_id'), is_new_chat=False
+    )
+    if applied_course is not None:
+        if not applied_course.model_id:
+            raise Exception('This course has no model assigned.')
+        form_data['model'] = applied_course.model_id
+    elif user.role != 'admin':
+        allowed_course_models = {course.model_id for course in await Courses.get_courses() if course.model_id}
+        if form_data.get('model') not in allowed_course_models:
+            raise Exception('Only models assigned to a course can be used.')
+
     models = await add_tether_model(request, user, form_data.get('model'))
 
     data = form_data

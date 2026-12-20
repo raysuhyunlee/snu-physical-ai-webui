@@ -38,7 +38,6 @@
 		tools,
 		skills,
 		machines,
-		courses,
 		user as _user,
 		embed,
 		showTabs,
@@ -109,6 +108,7 @@
 	import Spinner from '../common/Spinner.svelte';
 
 	import XMark from '../icons/XMark.svelte';
+import Lock from '../icons/Lock.svelte';
 	import GlobeAlt from '../icons/GlobeAlt.svelte';
 	import Photo from '../icons/Photo.svelte';
 	import VideoCamera from '../icons/VideoCamera.svelte';
@@ -194,6 +194,8 @@
 	export let streaming = false;
 
 	export let atSelectedModel: Model | undefined = undefined;
+	// Model fixed by the active course: users cannot pick or change the model.
+	export let lockedModelId: string | null = null;
 	export let selectedModels: string[];
 	export let multipleModels = true;
 	export let onModelSelect: (models: string[]) => void = () => {};
@@ -203,6 +205,7 @@
 
 	let selectedModelIds = [];
 	$: selectedModelIds = atSelectedModel !== undefined ? [atSelectedModel.id] : selectedModels;
+	$: if (lockedModelId && atSelectedModel) atSelectedModel = undefined;
 	$: hasChatVariables = selectedModelIds.some(
 		(modelId) =>
 			(($models ?? []).find((model) => model.id === modelId)?.info?.meta?.chat_variables_schema
@@ -1638,7 +1641,7 @@
 				} else if (data.type === 'model' && data.id) {
 					// Find the model from the store and set as @-selected model
 					const model = ($models ?? []).find((m) => m.id === data.id);
-					if (model) {
+					if (model && !lockedModelId) {
 						atSelectedModel = model;
 					}
 					dragged = false;
@@ -1725,7 +1728,7 @@
 					onSelect: (e) => {
 						const { type, data } = e;
 
-						if (type === 'model') {
+						if (type === 'model' && !lockedModelId) {
 							atSelectedModel = data;
 						}
 
@@ -1855,7 +1858,7 @@
 					onSelect: (e) => {
 						const { type, data } = e;
 
-						if (type === 'model') {
+						if (type === 'model' && !lockedModelId) {
 							atSelectedModel = data;
 						}
 
@@ -1897,7 +1900,7 @@
 					onSelect: (e) => {
 						const { type, data } = e;
 
-						if (type === 'model') {
+						if (type === 'model' && !lockedModelId) {
 							atSelectedModel = data;
 						}
 
@@ -3081,23 +3084,35 @@
 								</div>
 
 								<div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
-									{#if $models !== null && ($_user?.role === 'admin' || ($courses ?? []).length === 0)}
-										<div
-											class="flex min-w-0 {showMachineSelector
-												? 'max-w-[7.5rem]'
-												: 'max-w-[10rem]'} items-center sm:max-w-[13rem]"
-										>
-											<ModelSelector
-												bind:this={modelSelector}
-												multipleEnabled={multipleModels}
-												bind:selectedModels
-												{onModelSelect}
-												showSetDefault={!history?.currentId}
-												placement="auto"
-												align="end"
-												triggerClassName="items-center gap-1.5 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200"
-											/>
-										</div>
+									{#if $models !== null}
+										{#if lockedModelId}
+											<div
+												class="flex min-w-0 max-w-[13rem] items-center gap-1 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-500 dark:text-base-400"
+												title={$i18n.t('This course uses a fixed model.')}
+											>
+												<Lock className="size-3 shrink-0" />
+												<span class="truncate">
+													{($models ?? []).find((m) => m.id === lockedModelId)?.name ?? lockedModelId}
+												</span>
+											</div>
+										{:else}
+											<div
+												class="flex min-w-0 {showMachineSelector
+													? 'max-w-[7.5rem]'
+													: 'max-w-[10rem]'} items-center sm:max-w-[13rem]"
+											>
+												<ModelSelector
+													bind:this={modelSelector}
+													multipleEnabled={multipleModels}
+													bind:selectedModels
+													{onModelSelect}
+													showSetDefault={!history?.currentId}
+													placement="auto"
+													align="end"
+													triggerClassName="items-center gap-1.5 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200"
+												/>
+											</div>
+										{/if}
 									{/if}
 									<ModelControls
 										selectedModels={selectedModelIds}

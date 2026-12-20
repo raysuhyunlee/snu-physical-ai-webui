@@ -153,12 +153,40 @@ class CourseTable:
 Courses = CourseTable()
 
 
-async def resolve_course_model_id(form_data: dict, models: dict) -> Optional[str]:
-    """Return the model a course pins for this request, if it is available to the caller."""
+async def resolve_request_course(course_id: Optional[str], chat_id: Optional[str], is_new_chat: bool = False):
+    """Resolve the course that applies to a chat request.
+
+    - New chats use the selected course.
+    - Saved chats keep the course stored on the chat (later selections are ignored);
+      a saved chat without one binds the selected course on its next message.
+    - Temporary/local chats (not saved) use the selected course on every message.
+    """
+    from open_webui.models.chats import Chats
+    from open_webui.utils.chat_id import is_saved_chat_id
+
+    if not is_new_chat and chat_id and is_saved_chat_id(chat_id):
+        row = await Chats.get_chat_metadata_by_id(chat_id)
+        stored_course_id = ((row.meta or {}) if row is not None else {}).get('course_id')
+        if stored_course_id:
+            return await Courses.get_course_by_id(stored_course_id)
+        if not course_id:
+            return None
+        course = await Courses.get_course_by_id(course_id)
+        if course:
+            await Chats.set_chat_course_id(chat_id, course.id)
+        return course
+
+    if course_id:
+        return await Courses.get_course_by_id(course_id)
+    return None
+
+
+async def resolve_course_model_id(form_data: dict, models=None) -> Optional[str]:
+    """Return the model a course pins for this request, if one is assigned."""
     course_id = form_data.get('course_id')
     if not course_id:
         return None
     course = await Courses.get_course_by_id(course_id)
-    if course and course.model_id and course.model_id in (models or {}):
+    if course and course.model_id:
         return course.model_id
     return None

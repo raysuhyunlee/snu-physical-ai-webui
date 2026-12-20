@@ -1109,18 +1109,43 @@ async def chat_completion(
 
     model_id = form_data.get('model', None)
 
-    # Course pinning: a course forces its own model regardless of the client choice.
-    course_id = form_data.get('course_id')
-    if course_id:
-        try:
-            from open_webui.models.courses import Courses
+    # Course rules: a course forces its own model regardless of the client choice.
+    # New chats bind the selected course; saved chats keep the course stored on them.
+    from open_webui.models.courses import Courses, resolve_request_course
 
-            course = await Courses.get_course_by_id(course_id)
-            if course and course.model_id and course.model_id in (request.app.state.MODELS or {}):
-                form_data['model'] = course.model_id
-                model_id = course.model_id
-        except Exception as e:
-            log.debug(f'course model pin failed: {e}')
+    is_new_chat_request = 'parent_id' in form_data and form_data['parent_id'] is None and not form_data.get('chat_id')
+    try:
+        applied_course = await resolve_request_course(
+            form_data.get('course_id'),
+            form_data.get('chat_id'),
+            is_new_chat=is_new_chat_request,
+        )
+    except Exception as e:
+        log.debug(f'course resolution failed: {e}')
+        applied_course = None
+
+    pinned_course_model_id = None
+    if applied_course is not None:
+        if not applied_course.model_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail='This course has no model assigned. Ask an administrator to assign one.',
+            )
+        pinned_course_model_id = applied_course.model_id
+        form_data['model'] = pinned_course_model_id
+        model_id = pinned_course_model_id
+        form_data['course_id'] = applied_course.id
+    else:
+        form_data.pop('course_id', None)
+
+    # Non-admins may only use models that are assigned to a course.
+    if user.role != 'admin' and not pinned_course_model_id:
+        allowed_course_models = {course.model_id for course in await Courses.get_courses() if course.model_id}
+        if model_id not in allowed_course_models:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail='Only models assigned to a course can be used. Ask an administrator to assign one.',
+            )
 
     set_audit_model(model_id)
     tasks = form_data.pop('background_tasks', None)
@@ -1180,6 +1205,11 @@ async def chat_completion(
         missing_base_model = False
         tether_model = None
         if agent_model is None and model_id not in request.app.state.MODELS:
+            if pinned_course_model_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail='The model assigned to this course is not available to you.',
+                )
             # The user's own connection, reached through their Tether.
             tether_model = await get_tether_model(request, user, model_id)
             if tether_model is None:
@@ -1498,6 +1528,7 @@ async def chat_completion(
                             variables=chat_variables,
                             folder_id=metadata.get('folder_id'),
                         ),
+                        internal_meta={'course_id': applied_course.id} if applied_course is not None else None,
                     )
                     await publish_event(
                         request,

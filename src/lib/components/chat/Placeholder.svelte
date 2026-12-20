@@ -13,7 +13,7 @@
 
 	import { updateFolderById } from '$lib/apis/folders';
 
-	import { config, user, selectedFolder, activeFolders, activity, activityView, courses, selectedCourse } from '$lib/stores';
+	import { config, user, selectedFolder, activeFolders, activity, activityView, courses, selectedCourse, models as allModels } from '$lib/stores';
 	import { sanitizeResponseContent, extractCurlyBraceWords } from '$lib/utils';
 	import {
 		resolveLocalizedModelDescription,
@@ -241,6 +241,18 @@
 				<h2 class="px-5 max-w-xl text-2xl line-clamp-1" in:fade={{ duration: 100 }}>
 					{$selectedCourse.name}
 				</h2>
+				{#if $selectedCourse.model_id}
+					{@const lockedModel = ($allModels ?? []).find((m) => m.id === $selectedCourse.model_id)}
+					<div
+						class="mt-1 text-sm font-normal {lockedModel
+							? 'text-base-400 dark:text-base-500'
+							: 'text-amber-600 dark:text-amber-500'}"
+					>
+						{lockedModel
+							? (lockedModel.name ?? lockedModel.id)
+							: $i18n.t('The model assigned to this course is not available.')}
+					</div>
+				{/if}
 			{:else if showGreeting}
 				<h2 class="px-5 max-w-xl text-2xl line-clamp-1" in:fade={{ duration: 100 }}>
 					{greeting}
