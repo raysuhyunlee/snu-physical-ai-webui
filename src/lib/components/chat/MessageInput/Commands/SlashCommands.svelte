@@ -43,6 +43,7 @@
 	export let canCreateSkill: boolean = false;
 	export let contextPercent = 0;
 	export let contextHasThreshold = false;
+	export let hideModelCommand = false;
 
 	let selectedIdx = 0;
 	export let filteredItems = [];
@@ -78,7 +79,9 @@
 		...(canRecord && 'record'.startsWith(query.toLowerCase())
 			? [{ type: 'command', data: { id: 'record' } }]
 			: []),
-		...($visibleControls['chat.model_command'] && 'model'.startsWith(query.toLowerCase())
+		...(!hideModelCommand &&
+			$visibleControls['chat.model_command'] &&
+			'model'.startsWith(query.toLowerCase())
 			? [{ type: 'command', data: { id: 'model' } }]
 			: []),
 		...($visibleControls['chat.settings_command'] && 'settings'.startsWith(query.toLowerCase())

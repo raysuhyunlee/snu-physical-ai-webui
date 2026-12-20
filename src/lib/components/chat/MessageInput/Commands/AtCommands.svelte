@@ -33,6 +33,7 @@
 	export let query = '';
 	export let selectedMachineId: Readable<string | null>;
 	export let modelId: string | null = null;
+	export let modelSelectionLocked = false;
 	export let onSelect: (e: any) => void = () => {};
 	export let fileUploadEnabled: boolean = true;
 
@@ -62,7 +63,7 @@
 		threshold: 0.5
 	});
 
-	$: filteredModels = query ? fuse.search(query).map((e) => e.item) : modelItems;
+	$: filteredModels = modelSelectionLocked ? [] : query ? fuse.search(query).map((e) => e.item) : modelItems;
 	let webUploadEnabled: boolean = true;
 	$: webUploadEnabled = $user?.role === 'admin' || ($user?.permissions?.chat?.web_upload ?? true);
 	$: knowledgeResults = [

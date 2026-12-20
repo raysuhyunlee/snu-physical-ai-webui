@@ -12,6 +12,7 @@
 	export let selectedMachineId: Readable<string | null>;
 	export let machineSkills: Writable<any[]>;
 	export let modelId: string | null | (() => string | null) = null;
+	export let modelSelectionLocked = false;
 	$: selectedModelId = typeof modelId === 'function' ? modelId() : modelId;
 	export let command: (payload: {
 		id: string;
@@ -116,6 +117,7 @@
 					{selectedMachineId}
 					{machineSkills}
 					modelId={selectedModelId}
+					hideModelCommand={modelSelectionLocked}
 					bind:this={suggestionElement}
 					{query}
 					canCompare={onCompare !== null}
@@ -220,6 +222,7 @@
 				<AtCommands
 					{selectedMachineId}
 					modelId={selectedModelId}
+					{modelSelectionLocked}
 					bind:this={suggestionElement}
 					{query}
 					fileUploadEnabled={isFileUploadEnabled}

@@ -49,6 +49,7 @@
 	export let atSelectedModel: Model | undefined;
 	export let selectedModels: [''];
 	export let onModelSelect: (models: string[]) => void = () => {};
+	export let lockedModelId: string | null = null;
 	export let chatFiles: any[] = [];
 	export let params: Record<string, any> = {};
 	export let onParamChange: (key: string, value: unknown) => void = () => {};
@@ -187,6 +188,7 @@
 		bind:this={messageInput}
 		{history}
 		bind:selectedModels
+		{lockedModelId}
 		{onModelSelect}
 		bind:chatFiles
 		bind:params

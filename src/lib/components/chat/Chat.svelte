@@ -7164,6 +7164,7 @@
 										history={inputHistory}
 										{runIds}
 										bind:selectedModels
+										{lockedModelId}
 										onModelSelect={saveControls}
 										bind:chatFiles
 										bind:params
@@ -7297,6 +7298,7 @@
 										history={inputHistory}
 										{runIds}
 										bind:selectedModels
+										{lockedModelId}
 										onModelSelect={saveControls}
 										bind:chatFiles
 										bind:params

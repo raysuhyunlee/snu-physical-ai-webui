@@ -108,7 +108,6 @@
 	import Spinner from '../common/Spinner.svelte';
 
 	import XMark from '../icons/XMark.svelte';
-import Lock from '../icons/Lock.svelte';
 	import GlobeAlt from '../icons/GlobeAlt.svelte';
 	import Photo from '../icons/Photo.svelte';
 	import VideoCamera from '../icons/VideoCamera.svelte';
@@ -1721,6 +1720,7 @@ import Lock from '../icons/Lock.svelte';
 				char: '@',
 				render: getSuggestionRenderer(CommandSuggestionList, {
 					modelId: () => selectedModels[0] ?? null,
+					modelSelectionLocked: !!lockedModelId,
 					i18n,
 					selectedMachineId,
 					machineSkills,
@@ -1824,6 +1824,7 @@ import Lock from '../icons/Lock.svelte';
 					i18n,
 					selectedMachineId,
 					machineSkills,
+					modelSelectionLocked: !!lockedModelId,
 					canCompact: () => !!history?.currentId && contextCompactionEnabled,
 					compactDisabled: isActiveStore,
 					canStatus: () => !!history?.currentId,
@@ -1850,7 +1851,9 @@ import Lock from '../icons/Lock.svelte';
 						showTabs.set('chat');
 					},
 					onFork: () => forkHandler?.(),
-					onModel: () => modelSelector?.open(),
+					onModel: () => {
+						if (!lockedModelId) modelSelector?.open();
+					},
 					onCompare: openComparison,
 					onSettings: () => showSettings.set(true),
 					onTemporary: temporaryHandler,
@@ -3084,35 +3087,23 @@ import Lock from '../icons/Lock.svelte';
 								</div>
 
 								<div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
-									{#if $models !== null}
-										{#if lockedModelId}
-											<div
-												class="flex min-w-0 max-w-[13rem] items-center gap-1 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-500 dark:text-base-400"
-												title={$i18n.t('This course uses a fixed model.')}
-											>
-												<Lock className="size-3 shrink-0" />
-												<span class="truncate">
-													{($models ?? []).find((m) => m.id === lockedModelId)?.name ?? lockedModelId}
-												</span>
-											</div>
-										{:else}
-											<div
-												class="flex min-w-0 {showMachineSelector
-													? 'max-w-[7.5rem]'
-													: 'max-w-[10rem]'} items-center sm:max-w-[13rem]"
-											>
-												<ModelSelector
-													bind:this={modelSelector}
-													multipleEnabled={multipleModels}
-													bind:selectedModels
-													{onModelSelect}
-													showSetDefault={!history?.currentId}
-													placement="auto"
-													align="end"
-													triggerClassName="items-center gap-1.5 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200"
-												/>
-											</div>
-										{/if}
+									{#if $models !== null && !lockedModelId}
+										<div
+											class="flex min-w-0 {showMachineSelector
+												? 'max-w-[7.5rem]'
+												: 'max-w-[10rem]'} items-center sm:max-w-[13rem]"
+										>
+											<ModelSelector
+												bind:this={modelSelector}
+												multipleEnabled={multipleModels}
+												bind:selectedModels
+												{onModelSelect}
+												showSetDefault={!history?.currentId}
+												placement="auto"
+												align="end"
+												triggerClassName="items-center gap-1.5 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200"
+											/>
+										</div>
 									{/if}
 									<ModelControls
 										selectedModels={selectedModelIds}
